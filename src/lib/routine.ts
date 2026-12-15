@@ -17,6 +17,7 @@ import { routineEmail } from "./emails";
 import { loadBookSequence } from "./books/db";
 import { decideTonight, type BookState } from "./books/policy";
 import { bookLink } from "./books/links";
+import { ENTITLED_STATUSES } from "./entitlement";
 
 export async function buildRoutine(child: Child, forDate: string): Promise<Routine> {
   const existing = await db.query.routines.findFirst({
@@ -299,15 +300,13 @@ export async function runForChild(child: Child, parent: Parent, now = new Date()
   }
 }
 
-const BILLABLE = ["trialing", "active"];
-
 /**
  * Called every 15 minutes by the scheduler. Sends each child's routine once
  * per local day, at or after the parent's chosen delivery time.
  */
 export async function dispatchDue(now = new Date()) {
   const parents = await db.query.parents.findMany({
-    where: and(inArray(schema.parents.subscriptionStatus, BILLABLE), eq(schema.parents.paused, false)),
+    where: and(inArray(schema.parents.subscriptionStatus, [...ENTITLED_STATUSES]), eq(schema.parents.paused, false)),
   });
   const due = parents.filter((p) => localMinutes(p.timezone, now) >= parseHHMM(p.deliveryTime));
   const jobs: { child: Child; parent: Parent }[] = [];

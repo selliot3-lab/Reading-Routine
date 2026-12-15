@@ -93,3 +93,27 @@ Each step lists the expected result. A step that cannot run is recorded as block
 ## Not done in this change
 
 No keys were requested, read or logged. No Stripe, database, inbox or storage call was made. No prices were committed. No charge was made. No deploy. The live paid signup guard was not changed.
+
+## Managed Payments and market scenarios (added with the fixture work)
+
+Status: **Managed Payments is not verified.** The Stripe docs pages (`docs.stripe.com/payments/managed-payments/update-checkout` and `.../how-it-works`) could not be fetched from this environment, because that host is not on the session's network allowlist. Nothing below about Managed Payments eligibility, Checkout parameters or tax handling is confirmed. It must be read from the official pages by the owner, or the host must be allowed, before any sandbox checkout is attempted.
+
+Decisions recorded from Sarah:
+- The paid reading subscription should use Stripe Managed Payments **if eligible**. Initial paid markets are **Canada and the United States**. Other English-speaking countries come later.
+- The $25 one-hour live parent Q&A is a separate standard-payment product. It is **out of scope** for this pilot. No tickets are published.
+
+Still open before any sandbox checkout (owner or legal decision, not code):
+- Managed Payments eligibility for the account, and whether subscriptions are supported for Canada and the US.
+- Tax code and tax treatment for each market.
+- Market approval: `src/lib/markets.ts` lists US as `review`, so US paid signup is refused. Changing it to `pilot` or `cleared` is an owner decision.
+
+Smallest sandbox-only checks to run once the owner has test credentials (all test mode, all local):
+1. Signup refuses a US family while the market is `review`, even when `PAID_SIGNUP_COUNTRIES` lists US (`tests/pilot-fixture.test.ts`).
+2. Checkout creates a test-mode session only for CA, in CAD, with the owner's test-mode price IDs. Confirm with Stripe's test dashboard, not in the repo.
+3. The webhook syncs `trialing` and `active` only. `past_due`, `canceled`, `paused` and `incomplete` are not entitled (`src/lib/entitlement.ts`, tests in `tests/pilot-fixture.test.ts`).
+4. Portal cancellation sets `canceled` and stops the next routine. Confirm with `stripe trigger` or a portal cancel in test mode.
+5. Renewal, payment failure and refund events: **not handled yet.** The webhook handles only `checkout.session.completed` and `customer.subscription.created|updated|deleted`. There is no `invoice.payment_failed`, `invoice.paid` or `charge.refunded` handling, so no entitlement or email change happens for those events. This is a gap to close after the Managed Payments docs are read.
+
+Fixtures (`src/lib/pilotFixture.ts`): one CA family (CAD, `America/Vancouver`, billing CA) and one US family (USD, `America/New_York`, billing CA, so signup country and billing country differ). All emails use `.invalid`. Names are invented. No prices, Stripe IDs, PDFs or enrolments are stored. The child skill gate is unchanged: a signup needs a token minted by `POST /api/placement/verify`.
+
+Not done: no database seeding, no PDF fixture, no sandbox checkout, no portal test and no event-handling change. Those need the owner's local database and test credentials.
