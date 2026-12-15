@@ -1,5 +1,7 @@
+import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
+import { STAGING } from "@/lib/siteMode";
 import { FeedbackRecorder } from "./FeedbackRecorder";
 
 const VALUES = ["too_hard", "just_right", "too_easy"] as const;
@@ -18,6 +20,8 @@ export default async function Feedback({
   params: Promise<{ token: string }>;
   searchParams: Promise<{ v?: string }>;
 }) {
+  // Staging: refuse before any database lookup or feedback recording.
+  if (STAGING) notFound();
   const { token } = await params;
   const { v } = await searchParams;
   const routine = await db.query.routines.findFirst({ where: eq(schema.routines.token, token) });

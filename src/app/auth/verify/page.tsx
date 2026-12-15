@@ -1,8 +1,11 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { consumeLoginToken, startSession } from "@/lib/auth";
+import { STAGING } from "@/lib/siteMode";
 
 async function signIn(formData: FormData) {
   "use server";
+  // Staging: refuse before any token is consumed or session is started.
+  if (STAGING) notFound();
   const token = String(formData.get("t") ?? "");
   const next = String(formData.get("next") ?? "/account");
   const parentId = token ? await consumeLoginToken(token) : null;
@@ -17,6 +20,7 @@ async function signIn(formData: FormData) {
  * single-use token before the parent does.
  */
 export default async function Verify({ searchParams }: { searchParams: Promise<{ t?: string; next?: string }> }) {
+  if (STAGING) notFound();
   const { t = "", next = "/account" } = await searchParams;
   return (
     <div className="stripes" style={{ padding: "48px 0", minHeight: "60vh" }}>

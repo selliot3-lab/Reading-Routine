@@ -1,9 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { verifyEvidence } from "../src/lib/placementEvidence";
 import { levelFromPlacementToken, PlacementRequired, signPlacement, verifyPlacementToken } from "../src/lib/placementToken";
-import { POST } from "../src/app/api/placement/verify/route";
 
 const SECRET = "test-secret-for-placement-tokens-only-0123456789";
+
+// The verify route reads staging at import time, so load it per environment.
+type VerifyPost = (req: Request) => Promise<Response>;
+async function loadVerify(siteStaging: string | undefined): Promise<VerifyPost> {
+  vi.resetModules();
+  vi.stubEnv("SESSION_SECRET", SECRET);
+  if (siteStaging === undefined) vi.stubEnv("SITE_STAGING", "");
+  else vi.stubEnv("SITE_STAGING", siteStaging);
+  const mod = await import("../src/app/api/placement/verify/route");
+  return mod.POST;
+}
+const verifyRequest = (marks: unknown) =>
+  new Request("http://test/api/placement/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ marks }) });
 const all = [true, true, true, true, true];
 
 describe("blank or abandoned checks cannot place", () => {
@@ -101,22 +113,36 @@ describe("age and grade cannot bypass the check", () => {
   });
 });
 
-describe("the verify route: blank cannot place, a finished check gets a token", () => {
-  const post = (marks: unknown) =>
-    POST(new Request("http://test/api/placement/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ marks }) }));
+describe("the verify route in production mode: blank cannot place, a finished check gets a token", () => {
+  let post: VerifyPost;
+  beforeAll(async () => {
+    post = await loadVerify("0");
+  });
+  afterAll(() => vi.unstubAllEnvs());
 
   it("a blank check returns incomplete and no token", async () => {
-    const res = await post({});
+    const res = await post(verifyRequest({}));
     const body = await res.json();
     expect(body.status).toBe("incomplete");
     expect(body.token).toBeUndefined();
   });
 
   it("a stopped check returns a token for the suggested level and no answers", async () => {
-    const body = await (await post({ 1: all, 6: [false, false] })).json();
+    const body = await (await post(verifyRequest({ 1: all, 6: [false, false] }))).json();
     expect(body.status).toBe("stopped");
     expect(body.suggestedLevel).toBe(1);
     expect(body.token).toBeTruthy();
     expect(JSON.stringify(body)).not.toMatch(/Got it|true|false/);
+  });
+});
+
+describe("the verify route in staging: never mints a token", () => {
+  it("refuses a finished check with 404 and no token, even with a valid-looking check", async () => {
+    const post = await loadVerify(undefined);
+    const res = await post(verifyRequest({ 1: all, 6: [false, false] }));
+    expect(res.status).toBe(404);
+    const text = await res.text();
+    expect(text).not.toMatch(/token/);
+    vi.unstubAllEnvs();
   });
 });

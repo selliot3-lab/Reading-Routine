@@ -51,7 +51,15 @@ export default function Faq() {
         ))}
       </div>
       <p style={{ marginTop: 28, fontSize: 16 }}>
-        Still stuck? Email <a href="mailto:hello@thereadingroutine.ca">hello@thereadingroutine.ca</a>. See also{" "}
+        Still stuck?{" "}
+        {STAGING ? (
+          "Contact details are to be confirmed for this preview."
+        ) : (
+          <>
+            Email <a href="mailto:hello@thereadingroutine.ca">hello@thereadingroutine.ca</a>.
+          </>
+        )}{" "}
+        See also{" "}
         <Link href="/cancellation">Cancellation and refunds</Link>, <Link href="/privacy">Privacy</Link> and{" "}
         <Link href="/terms">Terms</Link>.
       </p>

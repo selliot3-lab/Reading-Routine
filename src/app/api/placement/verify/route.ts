@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 import { env } from "@/lib/env";
 import { verifyEvidence } from "@/lib/placementEvidence";
 import { DEV_SECRET_PREFIX, signPlacement } from "@/lib/placementToken";
+import { STAGING } from "@/lib/siteMode";
 
 export const runtime = "nodejs";
 
@@ -13,6 +14,8 @@ const Body = z.object({ marks: z.record(z.string(), z.array(z.boolean()).max(5))
  * the rule ended the check. Raw answers are not stored or echoed back.
  */
 export async function POST(req: Request) {
+  // Staging: never mint a signed completion, so the dev fallback secret cannot produce a token.
+  if (STAGING) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   const verdict = verifyEvidence(parsed.success ? parsed.data.marks : null);
   if (verdict.status === "incomplete") {

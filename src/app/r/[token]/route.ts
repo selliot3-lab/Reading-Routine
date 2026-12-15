@@ -1,11 +1,14 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { routinePdf } from "@/lib/routine";
+import { STAGING } from "@/lib/siteMode";
 
 export const runtime = "nodejs";
 
 /** Opens a routine's PDF from the link in the email. The token is unguessable. */
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
+  // Staging: refuse before any database lookup or PDF build.
+  if (STAGING) return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
   const { token } = await params;
   const routine = await db.query.routines.findFirst({ where: eq(schema.routines.token, token) });
   if (!routine || !routine.story) return new Response("This routine could not be found.", { status: 404 });

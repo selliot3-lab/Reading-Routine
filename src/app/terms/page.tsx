@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "../legal/Page";
+import { STAGING } from "@/lib/siteMode";
 
 export const metadata: Metadata = { title: "Terms — The Reading Routine", robots: { index: false, follow: false } };
 
@@ -9,7 +10,7 @@ export default function Terms() {
       <h2>Who we are</h2>
       <p>
         The Reading Routine is provided by [TODO: owner: legal entity name, registered business name and province of
-        registration]. Contact: [TODO: owner: postal address] and hello@thereadingroutine.ca.
+        registration]. Contact: [TODO: owner: postal address] and {STAGING ? "[contact email to be confirmed]" : "hello@thereadingroutine.ca"}.
       </p>
       <h2>What the service is</h2>
       <p>

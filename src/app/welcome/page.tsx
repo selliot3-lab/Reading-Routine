@@ -1,6 +1,10 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { STAGING } from "@/lib/siteMode";
 
 export default function Welcome() {
+  // Staging: no post-signup page. Sign-ups are off, so this is unreachable and never shows a contact address.
+  if (STAGING) notFound();
   return (
     <div className="stripes" style={{ padding: "48px 0", minHeight: "60vh" }}>
       <div className="container" style={{ maxWidth: 600 }}>

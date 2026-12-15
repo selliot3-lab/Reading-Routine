@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "../legal/Page";
+import { STAGING } from "@/lib/siteMode";
 
 export const metadata: Metadata = { title: "Cancellation and refunds — The Reading Routine", robots: { index: false, follow: false } };
 
@@ -29,7 +30,7 @@ export default function Cancellation() {
         have by law.] Where a longer billing term is ever offered, it will come with its own notices and refund rules before you pay.
       </p>
       <h2>Getting help</h2>
-      <p>Email hello@thereadingroutine.ca and we will reply. [TODO: owner: confirm reply time].</p>
+      <p>Email {STAGING ? "[contact email to be confirmed]" : "hello@thereadingroutine.ca"} and we will reply. [TODO: owner: confirm reply time].</p>
     </LegalPage>
   );
 }

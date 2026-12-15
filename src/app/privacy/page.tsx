@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { LegalPage } from "../legal/Page";
+import { STAGING } from "@/lib/siteMode";
+
+const CONTACT = STAGING ? "[contact email to be confirmed]" : "hello@thereadingroutine.ca";
 
 export const metadata: Metadata = { title: "Privacy — The Reading Routine", robots: { index: false, follow: false } };
 
@@ -8,7 +11,7 @@ export default function Privacy() {
     <LegalPage title="Privacy">
       <h2>Who is responsible</h2>
       <p>
-        [TODO: owner: legal entity name and privacy contact]. Email hello@thereadingroutine.ca for any privacy question.
+        [TODO: owner: legal entity name and privacy contact]. Email {CONTACT} for any privacy question.
       </p>
       <h2>What we collect</h2>
       <ul>
@@ -48,7 +51,7 @@ export default function Privacy() {
       <h2>Your choices and requests</h2>
       <p>
         You can change your child&apos;s details, pause the reading, or cancel in your account. To ask what we hold, to correct it, or
-        to delete your account and your child&apos;s information, email hello@thereadingroutine.ca. [TODO: owner: confirm response time and
+        to delete your account and your child&apos;s information, email {CONTACT}. [TODO: owner: confirm response time and
         identity check]. This policy is drafted to reflect the BC Personal Information Protection Act and PIPEDA, and must be
         reviewed by a qualified professional before publication.
       </p>

@@ -6,6 +6,7 @@ import { checkBookLink } from "@/lib/books/links";
 import { booksStorageConfigured, signedBookUrl } from "@/lib/books/storage";
 import { bookStorageKey } from "@/lib/books/manifest";
 import { phoneReaderHtml, type PhonePage } from "@/lib/books/phone";
+import { STAGING } from "@/lib/siteMode";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,8 @@ const noStore = { "Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noind
  * URL in private storage. Nothing is public, and nothing is served from here.
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+  // Staging: refuse before any database lookup or signed URL.
+  if (STAGING) return new NextResponse("Not found", { status: 404, headers: noStore });
   const { token } = await params;
   const url = new URL(req.url);
   const routine = await db.query.routines.findFirst({ where: eq(schema.routines.token, token) });
