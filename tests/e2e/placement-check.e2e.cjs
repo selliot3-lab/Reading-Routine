@@ -42,7 +42,7 @@ async function run(label, width, mobile) {
   await tap(page, "Not yet");
   await tap(page, "Not yet");
   await page.getByText("Thank you for checking together").waitFor({ timeout: 30000 });
-  const lvl1 = (await page.locator("p").filter({ hasText: "will start at" }).first().textContent()) ?? "";
+  const lvl1 = (await page.locator("p").filter({ hasText: "could start at" }).first().textContent()) ?? "";
   check(`${label}: early stop never advances (Level 1)`, lvl1.includes("Level 1"), lvl1.trim());
 
   // 3. A correct check suggests the relevant prior skill: read Levels 1 and 6 well, miss two on 12.
@@ -51,7 +51,7 @@ async function run(label, width, mobile) {
   await tap(page, "Not yet");
   await tap(page, "Not yet");
   await page.getByText("Thank you for checking together").waitFor({ timeout: 30000 });
-  const lvl6 = (await page.locator("p").filter({ hasText: "will start at" }).first().textContent()) ?? "";
+  const lvl6 = (await page.locator("p").filter({ hasText: "could start at" }).first().textContent()) ?? "";
   check(`${label}: correct check suggests a prior level (Level 6, not 12)`, lvl6.includes("Level 6"), lvl6.trim());
   const reason = (await page.locator("p").filter({ hasText: "Two words were not yet secure" }).count()) === 1;
   check(`${label}: the reason is shown to the parent`, reason);
