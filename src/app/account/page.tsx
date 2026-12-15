@@ -9,7 +9,7 @@ import { INTERESTS } from "@/lib/content";
 import { PRESET_INTERESTS, STORIES, chooseGrownUp } from "@/lib/story/grownUp";
 import { MAX_LEVEL, getLevel } from "@/lib/curriculum";
 import { TIMEZONES, formatLongDate } from "@/lib/time";
-import { isStripeConfigured } from "@/lib/env";
+import { env, isStripeConfigured } from "@/lib/env";
 import { setGrownUpStory, confirmNextLesson, openBillingPortal, requestBookRepeat, sendNow, setBookPaused, setBookPlacement, setPaused, signOut, updateChild, updateSchedule } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -85,6 +85,20 @@ export default async function Account() {
       </section>
 
       {kids.map((k) => {
+        // Owner pilot: nothing about a child is shown, and nothing can be sent, until their reading check is applied.
+        if (env.PILOT_MODE && !k.placementVerifiedAt) {
+          return (
+            <section key={k.id} className="card" style={{ marginBottom: 20 }}>
+              <h2 className="script" style={{ fontSize: 36 }}>
+                {k.firstName}
+              </h2>
+              <p>Nothing is sent until {k.firstName}&apos;s reading check is finished.</p>
+              <a className="btn" href="/pilot/check">
+                Finish the reading check
+              </a>
+            </section>
+          );
+        }
         const level = k.level > MAX_LEVEL ? null : getLevel(k.level);
         return (
           <section key={k.id} className="card" style={{ marginBottom: 20 }}>

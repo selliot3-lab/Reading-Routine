@@ -12,14 +12,16 @@ export const runtime = "nodejs";
 const KNOWN = new Set(INTERESTS.map((i) => i.id));
 
 /**
- * Owner pilot: the child profile is created only after a verified trial. Strict: no free text,
- * no answers, no favourite things, special people or pets. Interests are curated ids only.
+ * Owner pilot: the child profile is created only for a signed-in, entitled parent. Strict:
+ * no free text, answers, favourite things, special people or pets. Interests are curated ids.
+ * Age and pronouns are optional: the form does not ask for them, so they are left empty
+ * (age null; pronouns take the column's neutral default "they") rather than invented.
  */
 const Profile = z
   .object({
     firstName: z.string().trim().min(1).max(40),
-    age: z.number().int().min(3).max(12),
-    pronouns: z.enum(["she", "he", "they"]),
+    age: z.number().int().min(3).max(12).nullable().optional(),
+    pronouns: z.enum(["she", "he", "they"]).optional(),
     interests: z.array(z.string().max(60)).max(20).default([]),
   })
   .strict();
@@ -41,8 +43,8 @@ export async function POST(req: Request) {
     .values({
       parentId: parent.id,
       firstName: b.firstName,
-      age: b.age,
-      pronouns: b.pronouns,
+      age: b.age ?? null,
+      ...(b.pronouns ? { pronouns: b.pronouns } : {}),
       interests: b.interests,
       favouriteThings: null,
       specialPeople: [],

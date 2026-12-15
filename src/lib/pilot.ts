@@ -37,3 +37,21 @@ export function ownerAllowed(opts: { pilotMode: boolean; signedInEmail: string |
   if (!who) return false;
   return opts.ownerEmails.map((e) => e.trim().toLowerCase()).filter(Boolean).includes(who);
 }
+
+/**
+ * Owner pilot browser tests: point the Stripe SDK at a local mock. Honoured only in pilot mode
+ * and only for a loopback address. Anything else returns null, so the real Stripe API is used.
+ */
+export function localStripeMock(url: string | undefined, pilotMode: boolean): { host: string; port: number; protocol: "http" } | null {
+  if (!pilotMode || !url) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    throw new Error("STRIPE_MOCK_URL is not a valid URL.");
+  }
+  if (u.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(u.hostname)) {
+    throw new Error("Pilot mode only accepts a loopback Stripe mock.");
+  }
+  return { host: u.hostname, port: Number(u.port || 80), protocol: "http" };
+}

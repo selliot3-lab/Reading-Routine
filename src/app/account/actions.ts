@@ -82,6 +82,8 @@ export async function sendNow(formData: FormData) {
     where: and(eq(schema.children.id, String(formData.get("childId"))), eq(schema.children.parentId, parent.id)),
   });
   if (!child) return;
+  // Owner pilot: no send until the reading check has been applied.
+  if (env.PILOT_MODE && !child.placementVerifiedAt) return;
   // Sends today's routine if it hasn't gone out yet; re-sends nothing that was already delivered.
   await runForChild(child, parent);
   revalidatePath("/account");
@@ -114,6 +116,8 @@ export async function setBookPlacement(formData: FormData) {
     where: and(eq(schema.children.id, childId), eq(schema.children.parentId, parent.id)),
   });
   if (!child) return;
+  // Owner pilot: the starting book is chosen only after the reading check is applied.
+  if (env.PILOT_MODE && !child.placementVerifiedAt) return;
   const mode = String(formData.get("placementMode"));
   if (mode === "unsure") {
     await db.update(schema.children).set({ placementMode: "unsure", placementLesson: null, allowedThroughLesson: null, bookCursor: 0 }).where(eq(schema.children.id, child.id));

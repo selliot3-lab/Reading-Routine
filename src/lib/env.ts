@@ -42,6 +42,8 @@ export const env = {
   // Stripe
   STRIPE_SECRET_KEY: opt("STRIPE_SECRET_KEY"),
   STRIPE_WEBHOOK_SECRET: opt("STRIPE_WEBHOOK_SECRET"),
+  /** Owner pilot browser tests only: a loopback Stripe mock. Refused outside pilot mode. */
+  STRIPE_MOCK_URL: opt("STRIPE_MOCK_URL"),
   STRIPE_PRICE_FIRST_CHILD: opt("STRIPE_PRICE_FIRST_CHILD"),
   STRIPE_PRICE_SIBLING: opt("STRIPE_PRICE_SIBLING"),
   // Owner-pilot Managed Payments (test mode). Server-side only. Blank means refused.

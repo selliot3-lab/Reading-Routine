@@ -1,12 +1,12 @@
 import Stripe from "stripe";
 import { env } from "./env";
-import { assertPilotStripeKey } from "./pilot";
+import { assertPilotStripeKey, localStripeMock } from "./pilot";
 
 let stripe: Stripe | null = null;
 export function getStripe(): Stripe {
   if (!env.STRIPE_SECRET_KEY) throw new Error("Stripe is not configured (STRIPE_SECRET_KEY).");
   assertPilotStripeKey(env.STRIPE_SECRET_KEY, env.PILOT_MODE);
-  stripe ??= new Stripe(env.STRIPE_SECRET_KEY);
+  stripe ??= new Stripe(env.STRIPE_SECRET_KEY, localStripeMock(env.STRIPE_MOCK_URL, env.PILOT_MODE) ?? undefined);
   return stripe;
 }
 
