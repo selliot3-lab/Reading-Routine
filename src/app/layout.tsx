@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="container">
             <Link href="/" className="brand" aria-label="The Reading Routine home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/approved-logo.png" alt="" width={69} height={44} />
+              <img src="/brand/approved-logo.png" alt="The Reading Routine logo" width={104} height={66} />
             </Link>
             <nav className="nav" aria-label="Main">
               <Link href="/#teacher">Made by a teacher</Link>

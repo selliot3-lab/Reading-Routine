@@ -18,7 +18,7 @@ const fonts = [
   "grand-hotel-latin-400-normal.woff",
   "bodoni-moda-latin-500-normal.woff",
 ];
-const images = ["/brand/clock-180.png", "/brand/clock-360.png"];
+const images = ["/brand/approved-logo.png"];
 
 const fontEntries = fonts.map((f) => `  ${JSON.stringify(f)}: ${JSON.stringify(`data:font/woff;base64,${readFileSync(join(root, "assets/fonts", f)).toString("base64")}`)},`);
 const imageEntries = images.map((p) => `  ${JSON.stringify(p)}: ${JSON.stringify(`data:image/png;base64,${readFileSync(join(root, "public", p)).toString("base64")}`)},`);

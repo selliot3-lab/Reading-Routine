@@ -14,7 +14,6 @@ function layout(body: string, preheader = "") {
 <tr><td align="center" style="padding:24px 24px 4px">
 <div style="font-size:11px;letter-spacing:4px;text-transform:lowercase">15 mins / day</div>
 <img src="${logo}" width="180" alt="The Reading Routine" style="display:block;margin:12px auto 4px">
-<div style="font-family:'Grand Hotel',Georgia,cursive;font-size:30px;transform:rotate(-4deg)">The Reading Routine</div>
 </td></tr>
 <tr><td style="padding:12px 28px 28px;font-size:15px;line-height:1.55">${body}</td></tr>
 </table>

@@ -106,8 +106,7 @@ function LittleBook(props: RoutinePdfProps & { logo: string | null }) {
     <View style={{ flexGrow: 1, alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: INK, width: "100%", paddingVertical: 10, paddingHorizontal: 8 }}>
       <View style={{ alignItems: "center" }}>
         <Text style={p.kicker}>{kicker}</Text>
-        {props.logo && <Image src={props.logo} style={{ width: 40, height: 44, objectFit: "contain", marginTop: 6 }} />}
-        <Text style={{ fontFamily: "Grand Hotel", fontSize: 12, marginTop: 2 }}>The Reading Routine</Text>
+        {props.logo ? <Image src={props.logo} style={{ width: 84, objectFit: "contain", marginTop: 6 }} /> : <Text style={{ fontFamily: "Grand Hotel", fontSize: 12, marginTop: 2 }}>The Reading Routine</Text>}
       </View>
       <View style={{ alignItems: "center", width: "100%" }}>
         <Text style={[p.readerText, { fontSize: 14, fontWeight: 700 }]}>{r.title}</Text>
@@ -312,9 +311,9 @@ function ParentSheet(props: RoutinePdfProps & { logo: string | null }) {
     <Page size="LETTER" style={p.parent}>
       {/* Header */}
       <View style={{ flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderColor: INK, paddingBottom: 8, marginBottom: 12 }}>
-        {props.logo && <Image src={props.logo} style={{ width: 34, marginRight: 8 }} />}
+        {props.logo && <Image src={props.logo} style={{ width: 90, marginRight: 8 }} />}
         <View style={{ flexGrow: 1 }}>
-          <Text style={[p.script, { fontSize: 22 }]}>The Reading Routine</Text>
+          {!props.logo && <Text style={[p.script, { fontSize: 22 }]}>The Reading Routine</Text>}
           <Text style={p.kicker}>15 mins / day</Text>
         </View>
         <View style={{ alignItems: "flex-end" }}>
@@ -371,7 +370,7 @@ function ParentSheet(props: RoutinePdfProps & { logo: string | null }) {
 
 export function RoutinePrintPdf(props: RoutinePdfProps) {
   registerFonts();
-  const logo = publicPath("/brand/clock-360.png");
+  const logo = publicPath("/brand/approved-logo.png");
   return (
     <Document title={`${props.childName}'s Reading Routine — ${props.dateLabel} (print)`} author="The Reading Routine">
       {props.mode !== "chapter" && props.reader && <LittleBook {...props} logo={logo} />}

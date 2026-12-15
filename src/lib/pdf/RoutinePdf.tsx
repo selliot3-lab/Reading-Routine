@@ -134,7 +134,7 @@ function withSparkWords(paragraph: string, words: string[]) {
 
 export function RoutinePdf(p: RoutinePdfProps) {
   registerFonts();
-  const logo = publicPath("/brand/clock-180.png");
+  const logo = publicPath("/brand/approved-logo.png");
   const chapter = p.mode === "chapter";
   return (
     <Document title={`${p.childName}'s Reading Routine — ${p.dateLabel}`} author="The Reading Routine">
@@ -143,8 +143,7 @@ export function RoutinePdf(p: RoutinePdfProps) {
         <Stripes />
         <View style={s.frame}>
           <Text style={s.kicker}>15 mins / day</Text>
-          {logo && <Image src={logo} style={{ width: 70, alignSelf: "center", marginTop: 10 }} />}
-          <Text style={s.script}>The Reading Routine</Text>
+          {logo ? <Image src={logo} style={{ width: 120, alignSelf: "center", marginTop: 10 }} /> : <Text style={s.script}>The Reading Routine</Text>}
           <Text style={{ textAlign: "center", fontSize: 12, marginBottom: 2 }}>
             Tonight with {p.childName} · {p.dateLabel}
           </Text>
@@ -233,7 +232,7 @@ export function RoutinePdf(p: RoutinePdfProps) {
                     <Image src={pic} style={{ height: 300, objectFit: "contain", marginBottom: 18 }} />
                   ) : (
                     <View style={[s.pictureBox, { height: 300 }]}>
-                      {logo && <Image src={logo} style={{ width: 40, opacity: 0.25, marginBottom: 8 }} />}
+                      {logo && <Image src={logo} style={{ width: 60, opacity: 0.25, marginBottom: 8 }} />}
                       <Text style={[s.small, { textAlign: "center" }]}>Picture: {pg.pictureBrief}</Text>
                     </View>
                   )}

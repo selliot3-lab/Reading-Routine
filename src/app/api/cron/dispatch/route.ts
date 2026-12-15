@@ -8,7 +8,8 @@ export const maxDuration = 300;
 
 /** Called every 15 minutes by Vercel Cron (see vercel.json). */
 export async function GET(req: Request) {
-  if (req.headers.get("authorization") !== `Bearer ${env.CRON_SECRET}`) {
+  // Fail closed: an unset CRON_SECRET must never match "Bearer undefined".
+  if (!env.CRON_SECRET || req.headers.get("authorization") !== `Bearer ${env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const results = await dispatchDue();

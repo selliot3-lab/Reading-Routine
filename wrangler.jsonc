@@ -1,10 +1,11 @@
 {
-  // Cloudflare Workers config for the OpenNext build. Preview only: no bindings
-  // are created here, no route or custom domain, and no paid features.
+  // Cloudflare Workers config for the original site (OpenNext build). No bindings,
+  // no route or custom domain, no cron. Signups stay closed (PAID_SIGNUP_COUNTRIES empty),
+  // checkout is off (no Stripe keys), and BOOK_DELIVERY stays off until verified.
   // APP_URL and CRON_SECRET must be set as Worker variables or secrets by the owner
   // (names only; values never go in this file or in chat).
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "reading-routine-preview",
+  "name": "reading-routine-site",
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -12,6 +13,6 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "triggers": { "crons": ["*/15 * * * *"] },
+  // No cron trigger until the build is verified: add "triggers" only when enabling dispatch.
   "observability": { "enabled": false }
 }
