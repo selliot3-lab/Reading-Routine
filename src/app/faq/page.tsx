@@ -43,7 +43,7 @@ export default function Faq() {
             <div style={{ fontSize: 16, lineHeight: 1.6, paddingBottom: 16 }}>
               {item.answer.map((para, i) => (
                 <p key={i} style={{ margin: "0 0 10px" }}>
-                  {para}
+                  {STAGING ? para.replace("hello@thereadingroutine.ca", "[contact email to be confirmed]") : para}
                 </p>
               ))}
             </div>
