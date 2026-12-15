@@ -46,7 +46,7 @@ Placeholders (use them exactly; do not invent others):
 
 The story:
 - Is about 920 to 950 words without the pet paragraphs, and no more than 1,040 words with them (2 or 3 short pet paragraphs), so it fits one printed sheet, front and back. Short paragraphs of 2 to 5 sentences, in plain read-aloud language.
-- Uses each of the three Spark Words at least three times, spread through the story, spelled exactly as given (simple endings like -s, -ed, -ing are fine). Make each meaning clear from what happens around it; do not define the words outright or mark them.
+- Uses each of the two Spark Words at least three times, spread through the story, spelled exactly as given (simple endings like -s, -ed, -ing are fine). Make each meaning clear from what happens around it; do not define the words outright or mark them.
 - Fits the interest it is written for, with a cosy start, a gentle adventure in the middle, and a calm, sleepy ending with the child settling down to sleep, safe and happy. Nothing frightening, sad or violent; any worry is resolved warmly. Warm, funny and kind. Canadian spelling.
 - Comes with a "before" question the parent asks after reading the title, inviting a prediction, and a "talk" question in the Text Talk style (Beck & McKeown) that asks why or how, so the child thinks about events and feelings rather than recalling a detail.
 
@@ -82,7 +82,7 @@ const CHAPTER_SYSTEM = `You write one chapter a night of an ongoing chapter book
 
 Write a chapter that:
 - Continues the book from the summary you are given (or starts a new book if there is none), starring the child by name with their special people and pets, built around their interests.
-- Uses each of tonight's three Spark Words at least twice, with the meaning clear from context. Uses any review words once each.
+- Uses each of tonight's two Spark Words at least twice, with the meaning clear from context. Uses any review words once each.
 - Is about 450 to 650 words, in short paragraphs, with varied sentence lengths that are good for reading aloud with expression, and some dialogue.
 - Is engaging and kind, right for the child's age, ending on a gentle hook for tomorrow. Canadian spelling.
 - Comes with a short "before" question about what might happen next, from the summary and title.
@@ -190,7 +190,9 @@ function mockStory(input: StoryInput): Story {
   const c = input.child;
   const friend = c.specialPeople[0]?.name ?? "Grandma";
   const pet = c.pets[0] ? `${c.pets[0].name} the ${c.pets[0].kind}` : "a sleepy little owl";
-  const [a, b, d] = input.sparkWords.map((w) => w.word);
+  const [a, b] = input.sparkWords.map((w) => w.word);
+  // Tonight has two Spark Words; the mock text reuses the second for its third slot.
+  const d = b;
   const they = c.pronouns === "she" ? "she" : c.pronouns === "he" ? "he" : "they";
   return {
     title: `${c.firstName} and the ${a ? a[0].toUpperCase() + a.slice(1) : "Starry"} Night`,

@@ -49,9 +49,9 @@ describe("moving up a level", () => {
 });
 
 describe("Spark Words", () => {
-  it("picks three new words matching interests, never repeating", () => {
+  it("picks two new words matching interests, never repeating", () => {
     const words = pickSparkWords({ interests: ["dinosaurs", "ocean"], alreadyMet: new Set(["enormous"]), seed: "x" });
-    expect(words).toHaveLength(3);
+    expect(words).toHaveLength(2);
     expect(words.map((w) => w.word)).not.toContain("enormous");
     expect(words.some((w) => w.interests.includes("dinosaurs"))).toBe(true);
   });
