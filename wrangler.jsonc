@@ -1,0 +1,17 @@
+{
+  // Cloudflare Workers config for the OpenNext build. Preview only: no bindings
+  // are created here, no route or custom domain, and no paid features.
+  // APP_URL and CRON_SECRET must be set as Worker variables or secrets by the owner
+  // (names only; values never go in this file or in chat).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "reading-routine-preview",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": false }
+}

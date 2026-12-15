@@ -33,9 +33,14 @@ export type Decision =
   | { action: "review"; book: SeqBook; reason: "untaught-lesson" }
   | { action: "none"; reason: "paused" | "not-placed" | "teacher-check" | "finished" | "no-review-book" };
 
-/** The lesson number of a book, from the send order. Unknown lessons are never sent. */
+/**
+ * The lesson gate a book waits for, from the send order. "125" is lesson 125.
+ * "Review through 125" is the review slot after lesson 125, so it waits for the
+ * same teacher-confirmed gate as lesson 125. Anything else is never sent.
+ */
 export function lessonOf(book: Pick<SeqBook, "curriculumReference">): number {
-  const n = Number(book.curriculumReference);
+  const m = /^(?:review\s+through\s+)?(\d+)$/i.exec(book.curriculumReference.trim());
+  const n = m ? Number(m[1]) : Number.NaN;
   return Number.isInteger(n) && n > 0 ? n : Number.POSITIVE_INFINITY;
 }
 

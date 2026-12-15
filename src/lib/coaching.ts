@@ -16,8 +16,18 @@ export type Coaching = {
   skillKnown: boolean;
 };
 
+/**
+ * Books whose printed reading roles are still under review. They never tell a
+ * child to read on their own; the cue is read-together until the role is confirmed.
+ */
+export const ROLE_HELD_BOOKS: ReadonlySet<string> = new Set(["037"]);
+export const HELD_ROLE_ACTION = "Read this page together. Point to each word, and take turns line by line: the grown-up reads a line, then your child reads the next one if they want to.";
+export const HELD_ROLE_ROLES = "Grown-up and child read together for now. This book's printed reading roles are being checked, so it is not a child-only reading.";
+
 export type CoachingInput = {
   hasBook: boolean;
+  /** The book's send-order ID. Used to hold books whose roles are under review. */
+  bookId?: string | null;
   /** Send-order purpose, e.g. "Phonics", "Heart Word", "Assisted story", "Child-read story". Null when unknown. */
   purpose: string | null;
   /** The book's title from the send order, for the example. */
@@ -38,6 +48,9 @@ const SHARED: Omit<Coaching, "title"> = {
 export function coachingFor(input: CoachingInput): Coaching {
   const shared = { title: "Say this tonight" as const, ...SHARED };
   if (!input.hasBook) return shared;
+  if (input.bookId && ROLE_HELD_BOOKS.has(input.bookId)) {
+    return { title: "Say this tonight", action: HELD_ROLE_ACTION, roles: HELD_ROLE_ROLES, example: input.bookTitle ? `Tonight's book: “${input.bookTitle}”.` : null, skillKnown: false };
+  }
   const p = (input.purpose ?? "").toLowerCase();
   const example = input.bookTitle ? `Tonight's book: “${input.bookTitle}”.` : null;
   if (input.bookAction === "repeat" || input.bookAction === "review") {

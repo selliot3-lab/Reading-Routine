@@ -1,6 +1,5 @@
 /* eslint-disable jsx-a11y/alt-text -- react-pdf <Image> has no alt prop */
-import path from "node:path";
-import { existsSync } from "node:fs";
+import { EMBEDDED_FONTS, EMBEDDED_IMAGES } from "./embedded-assets";
 import React from "react";
 import { Document, Font, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ColourSheet, Reader } from "../content";
@@ -9,26 +8,32 @@ import type { RoutineSparkWord, RoutineStory } from "../db/schema";
 import { ActivityPage, LetterCover } from "./ActivityPage";
 import { HeartWordsFront } from "./MarkedWord";
 
-const fontDir = path.join(process.cwd(), "assets", "fonts");
+// Fonts come from embedded data URLs (see scripts/embed-pdf-assets.ts), so the
+// PDF code never reads the filesystem and runs on Cloudflare Workers too.
+const font = (file: string) => {
+  const src = EMBEDDED_FONTS[file];
+  if (!src) throw new Error(`Missing embedded font ${file}`);
+  return src;
+};
 let fontsReady = false;
 function registerFonts() {
   if (fontsReady) return;
   Font.register({
     family: "Andika",
     fonts: [
-      { src: path.join(fontDir, "andika-latin-400-normal.woff") },
-      { src: path.join(fontDir, "andika-latin-700-normal.woff"), fontWeight: 700 },
+      { src: font("andika-latin-400-normal.woff") },
+      { src: font("andika-latin-700-normal.woff"), fontWeight: 700 },
     ],
   });
   Font.register({
     family: "DM Sans",
     fonts: [
-      { src: path.join(fontDir, "dm-sans-latin-400-normal.woff") },
-      { src: path.join(fontDir, "dm-sans-latin-700-normal.woff"), fontWeight: 700 },
+      { src: font("dm-sans-latin-400-normal.woff") },
+      { src: font("dm-sans-latin-700-normal.woff"), fontWeight: 700 },
     ],
   });
-  Font.register({ family: "Grand Hotel", src: path.join(fontDir, "grand-hotel-latin-400-normal.woff") });
-  Font.register({ family: "Bodoni", src: path.join(fontDir, "bodoni-moda-latin-500-normal.woff") });
+  Font.register({ family: "Grand Hotel", src: font("grand-hotel-latin-400-normal.woff") });
+  Font.register({ family: "Bodoni", src: font("bodoni-moda-latin-500-normal.woff") });
   Font.registerHyphenationCallback((w) => [w]); // never hyphenate words for early readers
   fontsReady = true;
 }
@@ -83,11 +88,8 @@ export type RoutinePdfProps = {
   accountUrl: string;
 };
 
-const publicPath = (p: string | null) => {
-  if (!p) return null;
-  const full = path.join(process.cwd(), "public", p.replace(/^\//, ""));
-  return existsSync(full) ? full : null;
-};
+// Only the embedded brand images can be drawn. Any other picture path is left out, as before.
+const publicPath = (p: string | null) => (p && EMBEDDED_IMAGES[p]) || null;
 
 function Stripes() {
   return (

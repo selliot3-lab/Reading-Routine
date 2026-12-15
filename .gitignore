@@ -49,3 +49,6 @@ next-env.d.ts
 /book-uploads/
 *.pdf
 *.zip
+
+.open-next/
+.wrangler/

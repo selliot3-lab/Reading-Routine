@@ -1,7 +1,7 @@
 import type { Child, Parent, Routine } from "./db/schema";
 import { env } from "./env";
 import { formatLongDate } from "./time";
-import { coachingFor, type CoachingInput } from "./coaching";
+import { coachingFor, HELD_ROLE_ACTION, HELD_ROLE_ROLES, ROLE_HELD_BOOKS, type CoachingInput } from "./coaching";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -43,6 +43,7 @@ export function routineEmail(opts: {
   bookTitle?: string;
 }) {
   const { child, routine, links, bookFormat, bookPurpose, bookHold, bookTitle } = opts;
+  const heldRole = Boolean(routine.bookId && ROLE_HELD_BOOKS.has(routine.bookId));
   const chapter = routine.mode === "chapter";
   const hasBook = Boolean(links.book);
   const waiting = bookHold !== undefined;
@@ -66,9 +67,10 @@ export function routineEmail(opts: {
   const body = chapter
     ? `<p style="${"text-align:center;margin:0 0 22px;font-size:14px"}"><a href="${links.screen}">Reading from a phone or tablet tonight? Open this version</a></p>
 <p>${name} reads tonight's chapter to you: <em>${esc(routine.story?.title ?? "")}</em>.</p>`
-    : `${turnsBlock({ firstName: child.firstName, purpose: bookPurpose, bookHold, hasBook, story: routine.story, account: links.account })}`;
+    : `${turnsBlock({ firstName: child.firstName, purpose: heldRole ? "held-role" : bookPurpose, bookHold, hasBook, story: routine.story, account: links.account })}`;
   const coaching = coachingFor({
     hasBook,
+    bookId: routine.bookId ?? null,
     purpose: bookPurpose ?? null,
     bookTitle: bookTitle ?? null,
     bookAction: routine.bookAction ?? null,
@@ -146,7 +148,9 @@ function turnsBlock(opts: {
   const name = esc(firstName);
   const p = (purpose ?? "").toLowerCase();
   const childTurn = hasBook
-    ? p.includes("assisted")
+    ? p === "held-role"
+      ? `${esc(HELD_ROLE_ROLES)} ${esc(HELD_ROLE_ACTION)}`
+      : p.includes("assisted")
       ? `Grown-up reads this one. Read the page aloud and point to each word. ${name} can join in on the words that repeat.`
       : p.includes("child-read") || p.includes("child read")
         ? `${name} reads this one to you. Point to the words and let ${name} try first.`
