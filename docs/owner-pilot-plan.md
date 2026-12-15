@@ -117,3 +117,19 @@ Smallest sandbox-only checks to run once the owner has test credentials (all tes
 Fixtures (`src/lib/pilotFixture.ts`): one CA family (CAD, `America/Vancouver`, billing CA) and one US family (USD, `America/New_York`, billing CA, so signup country and billing country differ). All emails use `.invalid`. Names are invented. No prices, Stripe IDs, PDFs or enrolments are stored. The child skill gate is unchanged: a signup needs a token minted by `POST /api/placement/verify`.
 
 Not done: no database seeding, no PDF fixture, no sandbox checkout, no portal test and no event-handling change. Those need the owner's local database and test credentials.
+
+## Managed Checkout slice (route level, test mode)
+
+Implemented behind `PILOT_MODE=1` in `src/app/api/signup/route.ts`. Production and the public preview are unchanged: the branch is taken only in pilot mode.
+
+- Preflight (`src/lib/pilot/signupGate.ts`) runs before any database write. It refuses unless `PILOT_MANAGED_SANDBOX_APPROVED=1`, a Stripe key is set, there is exactly one child, billing is CA or US and matches the signup country, Quebec is excluded, the currency is in `PILOT_CHECKOUT_CURRENCIES` (default CAD only), the plan is monthly or annual, and the Price and product IDs are configured.
+- The Stripe Price is retrieved and checked against the approved plan (product, currency, interval, amount, active) before any write. Any drift is refused.
+- The request (`src/lib/pilot/managedCheckout.ts`) sets `managed_payments.enabled=true`, `subscription_data.trial_period_days=14`, mode `subscription`, and one Price line. It never sends `automatic_tax`, `adaptive_pricing` or `currency`, and no standard fallback exists.
+- The returned session is checked: mode, Managed flag, no tax or adaptive-pricing conflict, currency, and URL. A failing session returns no URL. The response fields are the pinned mock contract until a real Managed sandbox run confirms them.
+- The placement requirement is unchanged: a signed token from `POST /api/placement/verify` is still needed before the parent or child is written.
+
+Tests:
+- `tests/pilot-managed.test.ts` (pure): request contract for CA$10 and CA$100 with 14 days free; response refusals; preflight refusals; synthetic USD fixture refused by default and passing only under a test-only currency list.
+- `tests/pilot-signup-managed.test.ts` (route, needs `PILOT_DATABASE_URL` on localhost, database named `reading_pilot*`): the real signup and verify routes against the disposable database, Stripe stubbed at the `getStripe` seam. Both CA plans succeed and store no entitlement. Quebec, USD, mismatch, missing plan, price drift, non-Managed session, tax conflict and blank check are all refused with no parent row, except that a non-Managed session leaves a parent in status `none`, which is not entitled.
+
+Not yet done: the webhook confirmation path (billing check on `checkout.session.completed`, trial conversion at day 14, cancel-before-charge, duplicate-event protection, renewal failure handling) and a real Managed sandbox check. Those are the next task.

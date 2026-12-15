@@ -20,7 +20,9 @@ beforeAll(async () => {
   process.env.PILOT_MODE = "1";
   process.env.SESSION_SECRET = SECRET;
   process.env.PAID_SIGNUP_COUNTRIES = "CA,US";
-  delete process.env.STRIPE_SECRET_KEY;
+  // Fixture values only. The gate refuses before any Stripe call, so no transport is reached.
+  process.env.PILOT_MANAGED_SANDBOX_APPROVED = "1";
+  process.env.STRIPE_SECRET_KEY = "sk_test_pilot_fixture_not_real";
   ({ statusFrom } = await import("../src/lib/stripe"));
   ({ POST: signupPost } = await import("../src/app/api/signup/route"));
   ({ POST: webhookPost } = await import("../src/app/api/stripe/webhook/route"));
@@ -140,16 +142,16 @@ describe("real routes: refusals happen before any database or Stripe call", () =
     children,
   });
 
-  it("refuses a US signup with 403 even though US is in the list (market under review)", async () => {
-    const res = await post(signupPost, signupBody(US_FAMILY, "US", [child()]));
+  it("refuses a US signup in pilot with 403: USD is not an authorised checkout currency", async () => {
+    const res = await post(signupPost, { ...signupBody(US_FAMILY, "US", [child()]), plan: "monthly", billing: { country: "US", region: "NY" } });
     expect(res.status).toBe(403);
-    expect((await res.json()).error).toMatch(/not available in your country/);
+    expect((await res.json()).reason).toBe("currency-not-authorised");
   });
 
-  it("refuses a CA signup with no signed check with 400, before any write", async () => {
-    const res = await post(signupPost, signupBody(CA_FAMILY, "CA", [child({ firstName: CA_FAMILY.child.firstName, age: CA_FAMILY.child.age })]));
+  it("refuses a CA signup with no plan with 400, before any write (the placement requirement is tested in the route suite)", async () => {
+    const res = await post(signupPost, { ...signupBody(CA_FAMILY, "CA", [child({ firstName: CA_FAMILY.child.firstName, age: CA_FAMILY.child.age })]), billing: { country: "CA", region: "ON" } });
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toMatch(/reading check/i);
+    expect((await res.json()).reason).toBe("plan-required");
   });
 
   it("refuses a webhook event with no Stripe signature, before any database call", async () => {

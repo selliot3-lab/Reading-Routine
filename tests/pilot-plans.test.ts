@@ -20,7 +20,7 @@ describe("plans: fixed sticker prices per currency, no conversion", () => {
       expect(PLANS[`annual:${cur}`]).toMatchObject({ amountMajor: 100, amountCents: 10000, interval: "year", currency: cur });
     }
   });
-  it("annual saves 20 against twelve monthly payments in every currency", () => {
+  it("annual is 20 less than twelve monthly payments, in the same currency", () => {
     for (const cur of ["CAD", "USD", "GBP", "EUR"] as const) expect(PLANS[`monthly:${cur}`].amountMajor * 12 - PLANS[`annual:${cur}`].amountMajor).toBe(20);
   });
   it("uses a 14-day free trial", () => {

@@ -44,6 +44,21 @@ export const env = {
   STRIPE_WEBHOOK_SECRET: opt("STRIPE_WEBHOOK_SECRET"),
   STRIPE_PRICE_FIRST_CHILD: opt("STRIPE_PRICE_FIRST_CHILD"),
   STRIPE_PRICE_SIBLING: opt("STRIPE_PRICE_SIBLING"),
+  // Owner-pilot Managed Payments (test mode). Server-side only. Blank means refused.
+  /** Must be "1" before any Managed Checkout Session is created. Set by the owner for sandbox testing only. */
+  PILOT_MANAGED_SANDBOX_APPROVED: opt("PILOT_MANAGED_SANDBOX_APPROVED"),
+  /** The single product (digital subscription). Every plan Price must belong to it. */
+  STRIPE_PRODUCT_ID: opt("STRIPE_PRODUCT_ID"),
+  STRIPE_PRICE_MONTHLY_CAD: opt("STRIPE_PRICE_MONTHLY_CAD"),
+  STRIPE_PRICE_ANNUAL_CAD: opt("STRIPE_PRICE_ANNUAL_CAD"),
+  STRIPE_PRICE_MONTHLY_USD: opt("STRIPE_PRICE_MONTHLY_USD"),
+  STRIPE_PRICE_ANNUAL_USD: opt("STRIPE_PRICE_ANNUAL_USD"),
+  STRIPE_PRICE_MONTHLY_GBP: opt("STRIPE_PRICE_MONTHLY_GBP"),
+  STRIPE_PRICE_ANNUAL_GBP: opt("STRIPE_PRICE_ANNUAL_GBP"),
+  STRIPE_PRICE_MONTHLY_EUR: opt("STRIPE_PRICE_MONTHLY_EUR"),
+  STRIPE_PRICE_ANNUAL_EUR: opt("STRIPE_PRICE_ANNUAL_EUR"),
+  /** Currencies authorised for checkout. Default CAD only. USD and others need owner approval. */
+  PILOT_CHECKOUT_CURRENCIES: opt("PILOT_CHECKOUT_CURRENCIES", "CAD"),
   TRIAL_DAYS: Number(opt("TRIAL_DAYS", "14")),
 
   // Printed books in private Supabase Storage. Off until the owner sets it up
