@@ -50,6 +50,8 @@ export function routineEmail(opts: {
   const linkDays = env.BOOK_LINK_DAYS;
   const name = esc(child.firstName);
   const words = routine.sparkWords.map((w) => w.word);
+  // The grown-up read-aloud carries its own two words; show that one list, not a second one.
+  const sharedVocab = !chapter && (routine.story?.vocab?.length ?? 0) > 0;
   const subject = chapter
     ? `${child.firstName}'s chapter for tonight: ${routine.story?.title ?? ""}`
     : `Tonight's Reading Routine for ${child.firstName}`;
@@ -83,11 +85,11 @@ ${coachingBlock(coaching)}
 <p style="text-align:center;margin:0 0 22px;font-size:14px"><a href="${links.screen}">Reading from a phone or tablet tonight? Open this version</a></p>
 ${body}
 ${!chapter && hasBook && foldable ? `<p style="font-size:14px;background:#fffdf8;border:1px solid #161616;padding:10px 12px"><strong>Making the little book:</strong> print page 1 single-sided. Fold it in half the long way and open it. Fold it in half the short way, then in half again, and open it. Fold it in half the short way and cut along the dashed line, from the fold to where the creases cross. Open it, fold it the long way, push the ends together so the middle opens, and fold the pages into a book with the cover on the front.</p>` : ""}
-<p><strong>Tonight's Spark Words:</strong> ${words.map((w) => `<em>${esc(w)}</em>`).join(", ")}</p>
+${sharedVocab ? "" : `<p><strong>Tonight's Spark Words:</strong> ${words.map((w) => `<em>${esc(w)}</em>`).join(", ")}</p>`}
 <hr style="border:none;border-top:1px solid #161616;margin:22px 0">
 <p style="text-align:center;margin-bottom:6px">After reading, how was it for ${name}?</p>
 <p style="text-align:center;margin:0">${smallButton(links.feedback("too_hard"), "Too hard")}${smallButton(links.feedback("just_right"), "Just right")}${smallButton(links.feedback("too_easy"), "Too easy")}</p>`,
-    `Spark Words: ${words.join(", ")}`,
+    sharedVocab ? "" : `Spark Words: ${words.join(", ")}`,
   );
   const delivery = hasBook
     ? `Tonight's book for ${child.firstName} is ready to download (link works for ${linkDays} days): ${links.book}\nRead on my phone (upright pages, no printing): ${links.phone ?? links.screen}`
@@ -99,8 +101,7 @@ ${!chapter && hasBook && foldable ? `<p style="font-size:14px;background:#fffdf8
     : "";
   const text = `${delivery}
 ${coachingText(coaching)}${storyText}
-Spark Words: ${words.join(", ")}
-How was it? Too hard: ${links.feedback("too_hard")}
+${sharedVocab ? "" : `Spark Words: ${words.join(", ")}\n`}How was it? Too hard: ${links.feedback("too_hard")}
 Just right: ${links.feedback("just_right")}
 Too easy: ${links.feedback("too_easy")}`;
   return { subject, html, text };

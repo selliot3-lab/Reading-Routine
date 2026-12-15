@@ -89,7 +89,8 @@ export async function buildRoutine(child: Child, forDate: string): Promise<Routi
       vocab: chosen.vocab,
       personalised: chosen.personalised,
     };
-    sparkWords = pickSparkWords({ interests: child.interests, alreadyMet, seed: `${child.id}:${forDate}` }).map((w) => bankWord(w.word));
+    // Tonight's two Spark Words are the two words the grown-up read-aloud uses, so the parent sees one list.
+    sparkWords = chosen.vocab.map((v) => ({ word: v.word, definition: v.meaning, introTip: "", picture: null, isNew: true }));
     const text = chosen.paragraphs.join(" ");
     const due = pickReviewWords(history.map((h) => ({ word: h.word, firstSeen: h.firstSeen })), forDate);
     const metInStory = history.map((h) => h.word).filter((w) => !sparkWords.some((x) => x.word === w) && countWord(text, w) > 0);
