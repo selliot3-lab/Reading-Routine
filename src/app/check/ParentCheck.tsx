@@ -4,13 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { WORDS_PER_CHECKPOINT, checkState, type Marks } from "@/lib/parentCheck";
 import { placementWords } from "@/lib/curriculum";
 
-type Stage = "intro" | "check" | "result";
+type Stage = "intro" | "check" | "result" | "incomplete";
+
+/** A finished check (rule-complete or rule-stopped). An unfinished check reports null. */
+export type CheckOutcome = { kind: "complete" | "stopped"; suggestedLevel: number };
 
 const btn: React.CSSProperties = { minHeight: 48, minWidth: 48, padding: "10px 16px", fontSize: 18, fontFamily: "inherit", border: "2px solid #161616", background: "#fff", color: "#161616", cursor: "pointer" };
 const primary: React.CSSProperties = { ...btn, background: "#161616", color: "#fff" };
 const pressed: React.CSSProperties = { ...btn, background: "#161616", color: "#fff" };
 
-export function ParentCheck() {
+export function ParentCheck({ onOutcome }: { onOutcome?: (outcome: CheckOutcome | null) => void } = {}) {
   const [stage, setStage] = useState<Stage>("intro");
   const [marks, setMarks] = useState<Marks>({});
   const [help, setHelp] = useState(false);
@@ -25,6 +28,15 @@ export function ParentCheck() {
   const current = state.kind === "next" ? state.level : null;
   const words = current ? placementWords(current) : [];
   const currentMarks: boolean[] = current ? marks[current] ?? [] : [];
+
+  // Report a finished check to the parent page. An unfinished check reports nothing.
+  const finished = stage === "result" && state.kind !== "next";
+  const outcomeKind = state.kind !== "next" ? state.kind : null;
+  const outcomeLevel = state.kind !== "next" ? state.suggestedLevel : 0;
+  useEffect(() => {
+    if (!onOutcome) return;
+    onOutcome(finished && outcomeKind ? { kind: outcomeKind, suggestedLevel: outcomeLevel } : null);
+  }, [finished, outcomeKind, outcomeLevel, onOutcome]);
 
   function mark(i: number, ok: boolean) {
     if (!current) return;
@@ -47,6 +59,11 @@ export function ParentCheck() {
     setStage("intro");
   }
 
+  // "Stop for today" before the check is finished: nothing is suggested, nothing is saved.
+  function stopEarly() {
+    setStage("incomplete");
+  }
+
   if (stage === "intro") {
     return (
       <section aria-labelledby="check-title">
@@ -63,6 +80,24 @@ export function ParentCheck() {
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
           <button type="button" style={primary} onClick={() => setStage("check")}>
             Start the check
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (stage === "incomplete") {
+    return (
+      <section aria-labelledby="result-title">
+        <h1 id="result-title" tabIndex={-1} ref={headingRef} className="script" style={{ fontSize: 40, lineHeight: 1.15, margin: "0 0 16px" }}>
+          Stopped for today
+        </h1>
+        <p style={{ fontSize: 18, lineHeight: 1.6 }}>
+          Nothing was saved. A check that is not finished does not suggest a starting point. You can check again on another day.
+        </p>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
+          <button type="button" style={btn} onClick={restart}>
+            Check again on another day
           </button>
         </div>
       </section>
@@ -141,7 +176,7 @@ export function ParentCheck() {
         <button type="button" style={btn} onClick={() => setHelp((h) => !h)} aria-expanded={help}>
           I need help with this
         </button>
-        <button type="button" style={btn} onClick={() => setStage("result")}>
+        <button type="button" style={btn} onClick={stopEarly}>
           Stop for today
         </button>
         <button type="button" style={btn} onClick={restart}>
