@@ -210,17 +210,21 @@ export default function Home() {
       <section className={s.section} id="two-turns">
         <div className="container">
           <h2>Why these two turns?</h2>
-          <p className={s.sectionLede}>The reading routine I wanted for my own kids has two parts.</p>
           <p>
-            <strong>First, your child reads to you.</strong> A short reading check helps us pick a little book or phonics activity that
-            fits what they’re ready to practise. You’ll know what to say if they get stuck, and they get the chance to read something
-            they can feel proud of.
+            I’ve spent over 20 years teaching children to read and have a master’s in literacy. Then I had kids of my own and
+            realised how hard it is to find the right thing to practise and fit it into a busy night. So I built The Reading Routine
+            around two parts:
           </p>
           <p>
-            <strong>Then, you read to your child.</strong> They get to hear words and stories they couldn’t read on their own yet. There
-            are two new words to listen for and one question to talk about. And there’s the part I love most: snuggling up together and
-            wanting to find out what happens next.
+            <strong>First, they read to you.</strong> A little book or activity matches the skill your child is learning, with a quick
+            tip on what to say if they get stuck.
           </p>
+          <p>
+            <strong>Then, you read to them.</strong> Snuggle up with a story they’ll want to hear. They’ll meet words they can’t sound
+            out yet and get to enjoy reading with you. I want that to be what brings them back tomorrow, even when the practice gets
+            hard.
+          </p>
+          <p>Both turns are ready for you. No hunting for the right book.</p>
           <p className="small muted">About 15 minutes, on paper or on your phone.</p>
           <p className="small">
             <Link href="/research#why-two-turns">What the research says, and what it doesn’t prove</Link>
