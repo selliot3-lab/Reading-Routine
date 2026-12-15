@@ -9,6 +9,8 @@ import { INTERESTS } from "@/lib/content";
 import { env, isStripeConfigured } from "@/lib/env";
 import { getStripe } from "@/lib/stripe";
 import { runForChild } from "@/lib/routine";
+import { loadBookSequence } from "@/lib/books/db";
+import { nextLessonAfter, placeAtLesson, placeFromStart } from "@/lib/books/policy";
 
 async function requireParent() {
   const parent = await currentParent();
@@ -97,4 +99,65 @@ export async function openBillingPortal() {
 export async function signOut() {
   await endSession();
   redirect("/");
+}
+
+/**
+ * Printed-book placement, chosen by the parent: "start" (from the beginning),
+ * "lesson" (the lesson the teacher says the child is working on) or "unsure"
+ * (nothing is sent until a teacher check). There is no default placement.
+ */
+export async function setBookPlacement(formData: FormData) {
+  const parent = await requireParent();
+  const childId = String(formData.get("childId"));
+  const child = await db.query.children.findFirst({
+    where: and(eq(schema.children.id, childId), eq(schema.children.parentId, parent.id)),
+  });
+  if (!child) return;
+  const mode = String(formData.get("placementMode"));
+  if (mode === "unsure") {
+    await db.update(schema.children).set({ placementMode: "unsure", placementLesson: null, allowedThroughLesson: null, bookCursor: 0 }).where(eq(schema.children.id, child.id));
+  } else if (mode === "start" || mode === "lesson") {
+    const seq = await loadBookSequence();
+    const lesson = mode === "lesson" ? Number(formData.get("lesson")) : null;
+    const placed = mode === "start" ? placeFromStart(seq) : placeAtLesson(seq, lesson!);
+    await db
+      .update(schema.children)
+      .set({ placementMode: mode, placementLesson: lesson, allowedThroughLesson: placed.allowedThroughLesson, bookCursor: placed.bookCursor })
+      .where(eq(schema.children.id, child.id));
+  }
+  revalidatePath("/account");
+}
+
+/** Pause or restart the printed book. Pausing never moves the child's place. */
+export async function setBookPaused(formData: FormData) {
+  const parent = await requireParent();
+  await db
+    .update(schema.children)
+    .set({ bookPaused: formData.get("paused") === "1" })
+    .where(and(eq(schema.children.id, String(formData.get("childId"))), eq(schema.children.parentId, parent.id)));
+  revalidatePath("/account");
+}
+
+/** Ask for tonight's book again. It's sent once, then the place stays where it was. */
+export async function requestBookRepeat(formData: FormData) {
+  const parent = await requireParent();
+  await db
+    .update(schema.children)
+    .set({ bookRepeat: true })
+    .where(and(eq(schema.children.id, String(formData.get("childId"))), eq(schema.children.parentId, parent.id)));
+  revalidatePath("/account");
+}
+
+/** The teacher has confirmed the child has moved on to the next lesson. */
+export async function confirmNextLesson(formData: FormData) {
+  const parent = await requireParent();
+  const child = await db.query.children.findFirst({
+    where: and(eq(schema.children.id, String(formData.get("childId"))), eq(schema.children.parentId, parent.id)),
+  });
+  if (!child || child.allowedThroughLesson === null) return;
+  const next = nextLessonAfter(await loadBookSequence(), child.allowedThroughLesson);
+  if (next !== null) {
+    await db.update(schema.children).set({ allowedThroughLesson: next }).where(eq(schema.children.id, child.id));
+  }
+  revalidatePath("/account");
 }

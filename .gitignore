@@ -43,3 +43,9 @@ next-env.d.ts
 # local dev
 .outbox/
 !.env.example
+
+# printed books: paid PDF bytes and their source archives must never enter Git
+/books/
+/book-uploads/
+*.pdf
+*.zip

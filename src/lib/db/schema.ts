@@ -59,6 +59,21 @@ export const children = pgTable(
     inStorytime: boolean("in_storytime").notNull().default(false),
     /** Signed up for the full reading routine: this child gets their own little books. */
     inReadingProgram: boolean("in_reading_program").notNull().default(true),
+    /**
+     * Printed-book placement, chosen explicitly by the parent: "start" (from the
+     * beginning), "lesson" (the lesson the teacher says the child is on), or
+     * "unsure" (nothing is sent until a teacher check). Null means not placed yet.
+     */
+    placementMode: text("placement_mode"),
+    /** The lesson the child is working on, from the send order's curriculum_reference. */
+    placementLesson: integer("placement_lesson"),
+    /** Highest lesson the teacher has confirmed; books from later lessons are never sent. */
+    allowedThroughLesson: integer("allowed_through_lesson"),
+    /** Index in the nightly sequence of the next book to send. Moves only when a book is sent. */
+    bookCursor: integer("book_cursor").notNull().default(0),
+    bookPaused: boolean("book_paused").notNull().default(false),
+    /** Parent asked for tonight's book again. Cleared after it's sent. */
+    bookRepeat: boolean("book_repeat").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("children_parent_idx").on(t.parentId)],
@@ -95,6 +110,10 @@ export const routines = pgTable(
     /** standard (reader + bedtime story) | chapter (graduate) */
     mode: text("mode").notNull().default("standard"),
     readerId: text("reader_id"),
+    /** The printed book sent tonight (from the send order), when book delivery is on. */
+    bookId: text("book_id"),
+    /** send | repeat | review: what tonight's book is. Only "send" moves the child's cursor. */
+    bookAction: text("book_action"),
     sparkWords: jsonb("spark_words").$type<RoutineSparkWord[]>().notNull().default([]),
     reviewWords: jsonb("review_words").$type<string[]>().notNull().default([]),
     story: jsonb("story").$type<RoutineStory>(),
@@ -110,6 +129,25 @@ export const routines = pgTable(
   },
   (t) => [uniqueIndex("routines_child_date_uq").on(t.childId, t.forDate)],
 );
+
+/** The printed books from the send order. The PDFs themselves live in private storage. */
+export const bookFiles = pgTable("book_files", {
+  bookId: text("book_id").primaryKey(),
+  kind: text("kind").notNull(),
+  week: integer("week"),
+  night: integer("night"),
+  title: text("title").notNull(),
+  pdfPath: text("pdf_path").notNull(),
+  curriculumReference: text("curriculum_reference").notNull().default(""),
+  purpose: text("purpose").notNull().default(""),
+  format: text("format").notNull().default(""),
+  emailSubject: text("email_subject").notNull().default(""),
+  reviewGate: text("review_gate").notNull().default(""),
+  storageKey: text("storage_key").notNull(),
+  sha256: text("sha256").notNull(),
+  bytes: integer("bytes"),
+  importedAt: timestamp("imported_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const checks = pgTable("checks", {
   id: uuid("id").primaryKey().defaultRandom(),

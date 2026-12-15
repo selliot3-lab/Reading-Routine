@@ -36,6 +36,17 @@ export const env = {
   STRIPE_PRICE_FIRST_CHILD: opt("STRIPE_PRICE_FIRST_CHILD"),
   STRIPE_PRICE_SIBLING: opt("STRIPE_PRICE_SIBLING"),
   TRIAL_DAYS: Number(opt("TRIAL_DAYS", "14")),
+
+  // Printed books in private Supabase Storage. Off until the owner sets it up
+  // (docs/books-setup.md). SUPABASE_SERVICE_ROLE_KEY is a secret: server only.
+  BOOK_DELIVERY: opt("BOOK_DELIVERY", "off") as "on" | "off",
+  BOOKS_BUCKET: opt("BOOKS_BUCKET", "reading-routine-books"),
+  SUPABASE_URL: opt("SUPABASE_URL"),
+  SUPABASE_SERVICE_ROLE_KEY: opt("SUPABASE_SERVICE_ROLE_KEY"),
+  /** How long the emailed download link works, in days. */
+  BOOK_LINK_DAYS: opt("BOOK_LINK_DAYS", "14"),
+  /** How long the file link behind it works, in seconds (60–600). */
+  BOOK_DOWNLOAD_SECONDS: opt("BOOK_DOWNLOAD_SECONDS", "300"),
 };
 
 export const isStripeConfigured = () => Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_PRICE_FIRST_CHILD);

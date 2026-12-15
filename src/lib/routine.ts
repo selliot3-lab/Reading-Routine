@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { db, schema } from "./db";
 import type { Child, Parent, Routine, RoutineSparkWord } from "./db/schema";
 import { getLevel, MAX_LEVEL, warmUpFor } from "./curriculum";
@@ -14,6 +14,9 @@ import { randomToken } from "./tokens";
 import { env } from "./env";
 import { sendEmail } from "./email";
 import { routineEmail } from "./emails";
+import { loadBookSequence } from "./books/db";
+import { decideTonight, type BookState } from "./books/policy";
+import { bookLink } from "./books/links";
 
 export async function buildRoutine(child: Child, forDate: string): Promise<Routine> {
   const existing = await db.query.routines.findFirst({
@@ -111,10 +114,41 @@ export async function buildRoutine(child: Child, forDate: string): Promise<Routi
       .where(eq(schema.children.id, child.id));
   }
 
+  // Printed-book delivery. The book follows the send order from the child's
+  // explicit placement; missed nights, pauses and repeats never skip a lesson.
+  let bookId: string | null = null;
+  let bookAction: string | null = null;
+  let hold: string | null = null;
+  if (env.BOOK_DELIVERY === "on" && !chapterMode) {
+    const seq = await loadBookSequence();
+    const last = await db.query.routines.findFirst({
+      where: and(eq(schema.routines.childId, child.id), lt(schema.routines.forDate, forDate), sql`${schema.routines.bookId} is not null`),
+      orderBy: desc(schema.routines.forDate),
+    });
+    const state: BookState = {
+      placementMode: (child.placementMode as BookState["placementMode"]) ?? null,
+      placementLesson: child.placementLesson,
+      allowedThroughLesson: child.allowedThroughLesson,
+      bookCursor: child.bookCursor,
+      bookPaused: child.bookPaused,
+      bookRepeat: child.bookRepeat,
+      lastBook: last?.bookId ? (seq.find((b) => b.bookId === last.bookId) ?? null) : null,
+    };
+    const decision = decideTonight(seq, state);
+    if (decision.action === "none") {
+      hold = decision.reason;
+    } else {
+      bookId = decision.book.bookId;
+      bookAction = decision.action === "review" ? "review" : decision.action;
+    }
+  }
+
   const values = {
     childId: child.id,
     forDate,
     level,
+    bookId,
+    bookAction,
     mode: chapterMode ? "chapter" : "standard",
     readerId: reader?.id ?? null,
     sparkWords,
@@ -122,8 +156,8 @@ export async function buildRoutine(child: Child, forDate: string): Promise<Routi
     story,
     includesCheck: false,
     token: existing?.token ?? randomToken(18),
-    status: "ready",
-    error: null,
+    status: hold ? "held" : "ready",
+    error: hold ? `held: ${hold}` : null,
   };
   const [routine] = existing
     ? await db.update(schema.routines).set(values).where(eq(schema.routines.id, existing.id)).returning()
@@ -194,21 +228,41 @@ export async function routinePdf(routine: Routine, child: Child, format: PdfForm
 }
 
 export async function deliverRoutine(routine: Routine, child: Child, parent: Parent): Promise<void> {
-  const pdf = await routinePdf(routine, child);
-  const links = routineLinks(routine.token);
-  const email = routineEmail({ parent, child, routine, links });
-  await sendEmail({
-    to: parent.email,
-    ...email,
-    attachments: [
-      {
-        filename: `${child.firstName}-reading-routine-${routine.forDate}.pdf`,
-        contentType: "application/pdf",
-        content: pdf,
-      },
-    ],
-  });
+  // With book delivery, the email links to tonight's printed book (signed,
+  // expiring link). Without a book, the generated PDF is attached as before.
+  const book = routine.bookId
+    ? await db.query.bookFiles.findFirst({ where: eq(schema.bookFiles.bookId, routine.bookId) })
+    : undefined;
+  const links = routine.bookId
+    ? { ...routineLinks(routine.token), book: bookLink(routine.token, routine.bookId) }
+    : routineLinks(routine.token);
+  const email = routineEmail({ parent, child, routine, links, bookFormat: book?.format, bookPurpose: book?.purpose });
+  const attachments = routine.bookId
+    ? []
+    : [
+        {
+          filename: `${child.firstName}-reading-routine-${routine.forDate}.pdf`,
+          contentType: "application/pdf",
+          content: await routinePdf(routine, child),
+        },
+      ];
+  await sendEmail({ to: parent.email, ...email, attachments });
+  if (routine.bookId) await recordBookSent(routine, child);
   await db.update(schema.routines).set({ status: "sent", sentAt: new Date() }).where(eq(schema.routines.id, routine.id));
+}
+
+/** After a printed book really went out: move the cursor (send only), or clear a repeat request. */
+async function recordBookSent(routine: Routine, child: Child) {
+  if (routine.bookAction === "send") {
+    const seq = await loadBookSequence();
+    const i = seq.findIndex((b) => b.bookId === routine.bookId);
+    if (i >= 0) {
+      await db.update(schema.children).set({ bookCursor: i + 1 }).where(eq(schema.children.id, child.id));
+    }
+  }
+  if (routine.bookAction === "repeat" && child.bookRepeat) {
+    await db.update(schema.children).set({ bookRepeat: false }).where(eq(schema.children.id, child.id));
+  }
 }
 
 /** Builds and sends one child's routine for their parent's local today. */
@@ -216,6 +270,8 @@ export async function runForChild(child: Child, parent: Parent, now = new Date()
   const forDate = localDate(parent.timezone, now);
   try {
     const routine = await buildRoutine(child, forDate);
+    // Held nights (not placed, paused, teacher check, finished) send nothing.
+    if (routine.status === "held") return { child: child.id, ok: true as const, held: routine.error };
     if (routine.status !== "sent") await deliverRoutine(routine, child, parent);
     return { child: child.id, ok: true as const };
   } catch (err) {

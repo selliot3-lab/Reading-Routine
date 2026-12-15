@@ -7,7 +7,7 @@ import { INTERESTS } from "@/lib/content";
 import { MAX_LEVEL, getLevel } from "@/lib/curriculum";
 import { TIMEZONES, formatLongDate } from "@/lib/time";
 import { isStripeConfigured } from "@/lib/env";
-import { openBillingPortal, sendNow, setPaused, signOut, updateChild, updateSchedule } from "./actions";
+import { confirmNextLesson, openBillingPortal, requestBookRepeat, sendNow, setBookPaused, setBookPlacement, setPaused, signOut, updateChild, updateSchedule } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -104,6 +104,45 @@ export default async function Account() {
             </form>
             <details>
               <summary style={{ cursor: "pointer", fontWeight: 700 }}>Edit interests, people and pets</summary>
+              <details style={{ marginTop: 14 }}>
+                <summary style={{ cursor: "pointer", fontWeight: 700 }}>Printed book: starting point and pause</summary>
+                <p style={{ marginTop: 10 }}>
+                  {!k.placementMode
+                    ? "Not placed yet. No printed book is sent until you choose a starting point."
+                    : k.placementMode === "unsure"
+                      ? "Not sure of the starting point. Nothing is sent until a teacher has checked."
+                      : k.placementMode === "start"
+                        ? "Starting from the beginning of the book list."
+                        : `Starting at lesson ${k.placementLesson}.`}
+                  {k.bookPaused ? " Paused: nothing is sent until you restart." : ""}
+                </p>
+                <form action={setBookPlacement} style={{ marginTop: 10 }}>
+                  <input type="hidden" name="childId" value={k.id} />
+                  <p style={{ fontWeight: 400, margin: "0 0 6px" }}>Where should {k.firstName} start? Pick one.</p>
+                  <div className="field">
+                    <label htmlFor={`lesson-${k.id}`}>A teacher-confirmed lesson number (from the book list)</label>
+                    <input id={`lesson-${k.id}`} name="lesson" type="number" min={1} inputMode="numeric" />
+                  </div>
+                  <button className="btn" name="placementMode" value="lesson">Start at this lesson</button>{" "}
+                  <button className="btn" name="placementMode" value="start">Start from the beginning</button>{" "}
+                  <button className="btn" name="placementMode" value="unsure">Not sure: ask a teacher first</button>
+                </form>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+                  <form action={setBookPaused}>
+                    <input type="hidden" name="childId" value={k.id} />
+                    <input type="hidden" name="paused" value={k.bookPaused ? "0" : "1"} />
+                    <button className="btn">{k.bookPaused ? "Restart the book" : "Pause the book"}</button>
+                  </form>
+                  <form action={requestBookRepeat}>
+                    <input type="hidden" name="childId" value={k.id} />
+                    <button className="btn">Repeat tonight&apos;s book</button>
+                  </form>
+                  <form action={confirmNextLesson}>
+                    <input type="hidden" name="childId" value={k.id} />
+                    <button className="btn">Teacher says: move to the next lesson</button>
+                  </form>
+                </div>
+              </details>
               <form action={updateChild} style={{ marginTop: 14 }}>
                 <input type="hidden" name="childId" value={k.id} />
                 <label style={{ fontWeight: 400, display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 12 }}>
