@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {STAGING && (
           <div className="staging-banner" role="note">
-            Private preview for review. This is not the public site. Sign-ups, payments and emails are switched off.
+            Private preview for review. This is not the public site. Sign-ups, payments and emails are switched off. Personalised stories and private book delivery are not live in this preview.
           </div>
         )}
         <header className="site-header">

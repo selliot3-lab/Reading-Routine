@@ -19,16 +19,16 @@ export const FAQ: FaqItem[] = [
     question: "Can I print ahead?",
     status: "coming",
     answer: [
-      "Not yet. Printing ahead for the coming week is planned, and it will only offer books your child is already working through at a lesson you or a teacher have confirmed. Until it is available, print the book from each night's email.",
+      "Not yet. Printing ahead for the coming week is planned, and it will only offer books your child is already working through at a lesson you have chosen. Until it is available, print the book from each night's email.",
     ],
   },
   {
     id: "start",
-    question: "How do I choose where my child starts, or ask a teacher?",
+    question: "How do I choose where my child starts?",
     status: "live",
     answer: [
-      "In your account, open your child's section and choose a starting point: from the beginning, or at a lesson a teacher has confirmed for your child.",
-      "If you are not sure, choose “Not sure: ask a teacher first.” Nothing is sent as a printed book until a teacher has checked the starting point with you.",
+      "The parent-guided reading check is required first. It suggests a starting point. In your account, you can then choose a starting point: from the beginning, or at the lesson the check suggests.",
+      "If you are not sure, you can check again on another day.",
     ],
   },
   {

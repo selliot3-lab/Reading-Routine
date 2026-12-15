@@ -58,7 +58,7 @@ export function ParentCheck() {
           <li>Your child reads each word aloud. You tap whether they got it.</li>
           <li>No names, no recording, no timer, and no need to hurry.</li>
           <li>You can stop at any time. It is not a test score.</li>
-          <li>Nothing is assigned here. A teacher confirms any starting point.</li>
+          <li>Nothing is assigned here. The check only suggests a starting point.</li>
         </ul>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
           <button type="button" style={primary} onClick={() => setStage("check")}>
@@ -78,7 +78,7 @@ export function ParentCheck() {
         </h1>
         <p style={{ fontSize: 18, lineHeight: 1.6 }}>{state.guidance}</p>
         <p style={{ fontSize: 18, lineHeight: 1.6 }}>
-          Suggested starting point for a teacher to confirm: <strong>Level {state.suggestedLevel}</strong>.
+          Suggested starting point: <strong>Level {state.suggestedLevel}</strong>.
         </p>
         <h2 style={{ fontSize: 22, marginTop: 24 }}>Practise together (not saved)</h2>
         <p style={{ fontSize: 18 }}>

@@ -14,7 +14,7 @@ export const STOP_GUIDANCE =
   "Stop here for today. This is not a score, and nothing has been assigned. Practise the words from the level before with your child, then check again on another day, or share the result with a teacher.";
 
 export const COMPLETE_GUIDANCE =
-  "Your child got every word in these checks. This is a suggested starting point for a teacher to confirm. Nothing has been assigned.";
+  "Your child got every word in these checks. This is a suggested starting point. Nothing has been assigned.";
 
 /** Two or more misses on a checkpoint means it is not secure yet (the same rule as placeFromResults). */
 export function stoppedEarly(marks: boolean[]): boolean {

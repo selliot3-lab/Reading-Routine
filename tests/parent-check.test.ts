@@ -44,7 +44,8 @@ describe("parent-guided check: uses the existing placement rule", () => {
     expect(s.kind).toBe("complete");
     if (s.kind === "complete") {
       expect(s.suggestedLevel).toBe(36);
-      expect(s.guidance).toMatch(/for a teacher to confirm/);
+      expect(s.guidance).toMatch(/suggested starting point/);
+      expect(s.guidance).not.toMatch(/teacher/i);
     }
   });
 });

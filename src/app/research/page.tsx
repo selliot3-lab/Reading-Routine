@@ -222,6 +222,13 @@ export default function Research() {
             .
           </p>
           <p>
+            Qualitative studies of families describe enjoyable reading together as helping make it a routine (
+            <a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2025.1635956/full" target="_blank" rel="noreferrer">
+              Nan &amp; Tian, 2025
+            </a>
+            ): this is context from family accounts, not evidence for this product or for any particular duration.
+          </p>
+          <p>
             <strong>Joy is a design aim, not a research promise.</strong> The second turn is where Sarah hopes children fall in love
             with stories: snuggling up together and wanting to find out what happens next. We have not tested whether The Reading
             Routine builds joy or a love of reading, or whether it changes children&apos;s reading, language or vocabulary.

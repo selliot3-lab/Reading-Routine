@@ -59,7 +59,7 @@ describe("a correct check can suggest a relevant prior skill", () => {
     if (v.status !== "incomplete") expect(v.suggestedLevel).toBe(12);
   });
 
-  it("every checkpoint read well suggests the last checkpoint, for a teacher to confirm", () => {
+  it("every checkpoint read well suggests the last checkpoint as a starting point", () => {
     const full = Object.fromEntries([1, 6, 12, 18, 24, 30, 36].map((l) => [l, all]));
     const v = verifyEvidence(full);
     expect(v.status).toBe("complete");

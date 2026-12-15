@@ -46,7 +46,7 @@ const faqs = [
   },
   {
     q: "What ages is it for?",
-    a: "Children who are learning to read, usually around ages 4 to 8. Levels are not set by age or grade. A short parent-guided reading check, done together, suggests a starting point, and a teacher confirms it before any book is chosen.",
+    a: "Children who are learning to read, usually around ages 4 to 8. Levels are not set by age or grade. A short parent-guided reading check, done together by you and your child, is required and suggests a starting point.",
   },
   {
     q: "How does the little book work? Do I have to print it?",
@@ -196,7 +196,7 @@ export default function Home() {
             </li>
             <li>
               <h3>A 5-minute reading check</h3>
-              <p>Together, you do a short reading check. Your child reads words aloud while you tap. It suggests a starting point, and a teacher confirms it before any book is chosen.</p>
+              <p>Together, you do a short reading check. Your child reads words aloud while you tap. It is required, and it suggests a starting point.</p>
             </li>
             <li>
               <h3>Pick your time</h3>

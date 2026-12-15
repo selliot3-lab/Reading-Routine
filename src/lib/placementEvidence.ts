@@ -48,9 +48,9 @@ export function verifyEvidence(input: unknown): Verdict {
 
 /** Plain reason shown to the parent. It names the level the child last secured, not a score. */
 export function stopReason(suggestedLevel: number, failedCheckpoint: number): string {
-  return `Two words were not yet secure at Level ${failedCheckpoint}, so we suggest Level ${suggestedLevel}, the last level your child read well. A teacher confirms the starting point.`;
+  return `Two words were not yet secure at Level ${failedCheckpoint}, so we suggest Level ${suggestedLevel}, the last level your child read well. This is a suggestion, not a score.`;
 }
 
 export function completeReason(suggestedLevel: number): string {
-  return `Every checkpoint was read well, so we suggest Level ${suggestedLevel}. A teacher confirms the starting point before any book is chosen.`;
+  return `Every checkpoint was read well, so we suggest Level ${suggestedLevel}. This is a suggested starting point, and nothing has been assigned.`;
 }

@@ -34,7 +34,7 @@ export function PlacementTest(props: {
           Thank you for checking together
         </h1>
         <p style={{ fontSize: 20 }}>
-          {name} will start at <strong>Level {props.done}</strong>, for a teacher to confirm.
+          {name} could start at <strong>Level {props.done}</strong>.
         </p>
         {props.doneReason && <p style={{ fontSize: 18, textAlign: "left" }}>{props.doneReason}</p>}
         <p className="muted">If it feels too easy or too hard, you can tap that after reading and we&apos;ll adjust.</p>
@@ -66,7 +66,7 @@ export function PlacementTest(props: {
         <h1 className="script" style={{ fontSize: 40, textAlign: "center" }}>
           A quick reading check
         </h1>
-        <p>This takes about 5 minutes and suggests where {name} could start. A teacher confirms it.</p>
+        <p>This takes about 5 minutes and suggests where {name} could start. You do it together, at home.</p>
         <ol>
           <li>Sit side by side so {name} can see the screen.</li>
           <li>We&apos;ll show one word at a time. Ask {name} to read it out loud.</li>

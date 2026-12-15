@@ -113,7 +113,7 @@ function holdMessage(reason: string | undefined): string {
     case "not-placed":
       return "Your child's printable book starts once you choose a starting point in your account.";
     case "teacher-check":
-      return "Your child's printable book is waiting for a teacher to confirm the starting point. Nothing has been assigned.";
+      return "Your child's printable book is waiting for the reading check to suggest a starting point. Nothing has been assigned.";
     case "paused":
       return "Your child's printable book is paused. Restart it in your account when you are ready.";
     default:
