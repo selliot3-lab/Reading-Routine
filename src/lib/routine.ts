@@ -6,7 +6,7 @@ import { nextLevel, readyToMoveUp, setLevel, type Feedback } from "./progression
 import { colourSheetFor, heartWordsIn, isHeartBook, pickReader, readerById, SPARK_WORDS, teachingBooksFor } from "./content";
 import { countWord, pickReviewWords, pickSparkWords } from "./story/sparkWords";
 import { writeChapter } from "./story/generate";
-import { personalize, pickStory } from "./story/library";
+import { chooseGrownUp } from "./story/grownUp";
 import { renderRoutinePdf, type PdfFormat } from "./pdf/render";
 import type { RoutinePdfProps } from "./pdf/RoutinePdf";
 import { formatLongDate, localDate, localMinutes, parseHHMM } from "./time";
@@ -66,31 +66,33 @@ export async function buildRoutine(child: Child, forDate: string): Promise<Routi
   let sparkWords: RoutineSparkWord[];
   let reviewWords: string[];
   if (!chapterMode) {
-    // Tonight's bedtime story comes from the prewritten library, personalized
-    // here with the child's name, pronouns, special person and pet. The
-    // story's Spark Words come with it.
-    const past = await db.query.routines.findMany({ where: eq(schema.routines.childId, child.id) });
-    const heard = new Set(past.flatMap((r) => (r.story?.storyId ? [r.story.storyId] : [])));
-    const template = pickStory({ interests: child.interests, heard, metWords: alreadyMet, allowDrafts: env.ALLOW_DRAFT_STORIES });
-    if (!template) throw new Error("No approved bedtime stories in the library yet.");
-    // Siblings who are in storytime join this child's story.
-    const siblings = await db.query.children.findMany({
-      where: and(eq(schema.children.parentId, child.parentId), eq(schema.children.active, true), eq(schema.children.inStorytime, true)),
+    // Every night has a reviewed grown-up read-aloud. A preset interest and
+    // nickname choose the personalised variant; otherwise the default rotation.
+    // The child's book is chosen separately, below, and is never swapped here.
+    const past = await db.query.routines.findMany({ where: eq(schema.routines.childId, child.id), orderBy: desc(schema.routines.forDate) });
+    const recentIds = past.flatMap((r) => (r.story?.storyId ? [r.story.storyId] : []));
+    const chosen = chooseGrownUp({
+      interest: child.storyInterest,
+      nickname: child.storyNickname,
+      personal: child.storyPersonal,
+      recentIds,
+      swap: child.storySwap,
+      dayIndex: dayIndexOf(forDate),
+      allowDrafts: env.ALLOW_DRAFT_STORIES,
     });
-    const cast = siblings.filter((s) => s.id !== child.id).map((s) => s.firstName);
-    const filled = personalize(template, { ...child, cast });
     story = {
-      storyId: filled.storyId,
-      title: filled.title,
-      paragraphs: filled.paragraphs,
-      beforeQuestion: filled.beforeQuestion,
-      talkQuestion: filled.talkQuestion,
+      storyId: chosen.storyId,
+      title: chosen.title,
+      paragraphs: chosen.paragraphs,
+      talkQuestion: chosen.talkQuestion,
+      beforeQuestion: "",
+      vocab: chosen.vocab,
+      personalised: chosen.personalised,
     };
-    sparkWords = template.sparkWords.map(bankWord);
-    // Bonus words: Spark Words met 2 or 4 weeks ago that also turn up in tonight's story.
-    const text = filled.paragraphs.join(" ");
+    sparkWords = pickSparkWords({ interests: child.interests, alreadyMet, seed: `${child.id}:${forDate}` }).map((w) => bankWord(w.word));
+    const text = chosen.paragraphs.join(" ");
     const due = pickReviewWords(history.map((h) => ({ word: h.word, firstSeen: h.firstSeen })), forDate);
-    const metInStory = history.map((h) => h.word).filter((w) => !template.sparkWords.includes(w) && countWord(text, w) > 0);
+    const metInStory = history.map((h) => h.word).filter((w) => !sparkWords.some((x) => x.word === w) && countWord(text, w) > 0);
     reviewWords = [...new Set([...due.filter((w) => countWord(text, w) > 0), ...metInStory])].slice(0, 2);
   } else {
     // Graduates read a chapter book: Spark Words from the bank, a chapter written to continue the book.
@@ -136,6 +138,7 @@ export async function buildRoutine(child: Child, forDate: string): Promise<Routi
     };
     const decision = decideTonight(seq, state);
     if (decision.action === "none") {
+      // No printable book tonight, but the grown-up story still goes out.
       hold = decision.reason;
     } else {
       bookId = decision.book.bookId;
@@ -156,7 +159,7 @@ export async function buildRoutine(child: Child, forDate: string): Promise<Routi
     story,
     includesCheck: false,
     token: existing?.token ?? randomToken(18),
-    status: hold ? "held" : "ready",
+    status: "ready",
     error: hold ? `held: ${hold}` : null,
   };
   const [routine] = existing
@@ -170,6 +173,11 @@ export async function buildRoutine(child: Child, forDate: string): Promise<Routi
       .onConflictDoNothing();
   }
   return routine;
+}
+
+/** Days since 1970-01-01 for a YYYY-MM-DD date: a number that moves the story rotation forward each day. */
+export function dayIndexOf(isoDate: string): number {
+  return Math.floor(Date.parse(`${isoDate}T00:00:00Z`) / 86_400_000);
 }
 
 export function routineLinks(token: string) {
@@ -236,8 +244,11 @@ export async function deliverRoutine(routine: Routine, child: Child, parent: Par
   const links = routine.bookId
     ? { ...routineLinks(routine.token), book: bookLink(routine.token, routine.bookId) }
     : routineLinks(routine.token);
-  const email = routineEmail({ parent, child, routine, links, bookFormat: book?.format, bookPurpose: book?.purpose });
-  const attachments = routine.bookId
+  // With book delivery on, a night without a book sends the story only, and never a generated PDF.
+  const bookWaiting = env.BOOK_DELIVERY === "on" && !routine.bookId && routine.mode !== "chapter";
+  const bookHold = bookWaiting ? (routine.error ?? "").replace(/^held: /, "") || "no-book" : undefined;
+  const email = routineEmail({ parent, child, routine, links, bookFormat: book?.format, bookPurpose: book?.purpose, bookHold });
+  const attachments = routine.bookId || bookWaiting
     ? []
     : [
         {
@@ -270,10 +281,9 @@ export async function runForChild(child: Child, parent: Parent, now = new Date()
   const forDate = localDate(parent.timezone, now);
   try {
     const routine = await buildRoutine(child, forDate);
-    // Held nights (not placed, paused, teacher check, finished) send nothing.
-    if (routine.status === "held") return { child: child.id, ok: true as const, held: routine.error };
+    // Nights with no printable book (not placed, paused, teacher check) still send the grown-up story.
     if (routine.status !== "sent") await deliverRoutine(routine, child, parent);
-    return { child: child.id, ok: true as const };
+    return { child: child.id, ok: true as const, held: routine.error };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`Routine failed for child ${child.id}:`, message);

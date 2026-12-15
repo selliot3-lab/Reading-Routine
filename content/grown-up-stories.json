@@ -1,0 +1,349 @@
+{
+  "_about": "Grown-up read-aloud stories for the daily email. One reviewed default story is read each night, and a child's interest can swap in a personalised variant. Placeholders: {hero} and {Hero} (sentence start) are replaced by the child's nickname, or by the generic words 'the explorer' when there is no valid nickname. Each story has exactly two vocabulary words, a talk prompt, and is approved: false until the founder has read it.",
+  "stories": [
+    {
+      "id": "default-mitten-parade",
+      "kind": "default",
+      "approved": false,
+      "title": "The Lost Mitten Parade",
+      "vocab": [
+        {
+          "word": "patient",
+          "meaning": "able to wait calmly without getting cross"
+        },
+        {
+          "word": "generous",
+          "meaning": "happy to share what you have"
+        }
+      ],
+      "talkQuestion": "Who in your family is patient, the way {hero} was? When did someone wait calmly for you?",
+      "paragraphs": [
+        "Every mitten at Maple School had gone missing. There were red ones under the slide, a blue one in the sandpit, and one striped mitten hanging from the flagpole.",
+        "{Hero} gathered everyone in a line and said, \"We will be patient and check every hook.\" It took a long time, and a little bit of grumbling, but nobody gave up.",
+        "Then a wet, floppy mitten turned up on the head of a very surprised dog. The dog did not want to give it back, and everybody laughed until their tummies hurt.",
+        "At the end there was one mitten left over, a small green one. Nobody had one like it. {Hero} looked around and thought of Ali, who had lost both of hers that week.",
+        "\"This one is for you,\" {hero} said, feeling very generous, and held it out. Ali's cheeks went pink and she smiled as wide as the slide."
+      ]
+    },
+    {
+      "id": "default-slow-snail-race",
+      "kind": "default",
+      "approved": false,
+      "title": "The Very Slow Snail Race",
+      "vocab": [
+        {
+          "word": "determined",
+          "meaning": "keeping on, even when something is hard"
+        },
+        {
+          "word": "cautious",
+          "meaning": "careful, so you avoid mistakes"
+        }
+      ],
+      "talkQuestion": "What is something you were determined to finish, even when it took a long time?",
+      "paragraphs": [
+        "On Saturday, the whole park gathered for the Snail Race. Rabbit zoomed to the start line and said, \"I will win before the picnic is ready!\"",
+        "{Hero} was not in a hurry, and was determined to finish the race. {Hero} was cautious, looking under each leaf and around each puddle, so nothing got squashed on the way.",
+        "Rabbit zoomed ahead, then stopped for a nap. When Rabbit woke up, the snails were still going, step by step, and {hero} had not stopped once.",
+        "Halfway along the path, a big drop of rain made everything slippery. Rabbit wobbled, and {hero} carefully showed the way around the wet stones.",
+        "They crossed the finish line together. The picnic was still being unpacked, and everyone cheered for the slow, steady winners."
+      ]
+    },
+    {
+      "id": "default-upside-down-map",
+      "kind": "default",
+      "approved": false,
+      "title": "The Map That Was Upside Down",
+      "vocab": [
+        {
+          "word": "curious",
+          "meaning": "wanting to find out about something"
+        },
+        {
+          "word": "clever",
+          "meaning": "good at working things out"
+        }
+      ],
+      "talkQuestion": "What is one thing you are curious about right now? How could you find out?",
+      "paragraphs": [
+        "A treasure map was tucked inside the old picnic basket. It had a big X, a palm tree, and a note that said, \"Dig where the sun rises.\"",
+        "{Hero} was curious and turned the map this way and that. Then, very clever, {hero} turned the whole map upside down and found the trail.",
+        "The trail led past the swings, under the willow, and to a bench where a grandpa was sitting. He was chuckling into his newspaper.",
+        "\"I drew that map upside down on purpose,\" he said. \"I wanted someone clever to work it out.\" He pointed to a dented tin under the bench.",
+        "Inside the tin were ten warm cookies and a note that read, \"Share these.\" So {hero} shared them with everyone on the bench."
+      ]
+    },
+    {
+      "id": "default-muddy-creek-bridge",
+      "kind": "default",
+      "approved": false,
+      "title": "The Bridge Over Muddy Creek",
+      "vocab": [
+        {
+          "word": "sturdy",
+          "meaning": "strong and steady, not easy to knock over"
+        },
+        {
+          "word": "balance",
+          "meaning": "keeping steady without falling over"
+        }
+      ],
+      "talkQuestion": "What helps you keep your balance when you walk on something narrow?",
+      "paragraphs": [
+        "The path to the picnic field crossed Muddy Creek, and the old bridge had been washed away. Three frogs sat on the bank looking worried.",
+        "{Hero} gathered flat stones and fallen sticks. \"We need a bridge that is sturdy,\" {hero} said, \"or it will tip the moment someone steps on it.\"",
+        "The first bridge wobbled and dropped a stick into the water with a loud plop. A frog said, \"Ribbit, that was not very sturdy!\" and everyone giggled.",
+        "{Hero} tried again, wider at the bottom, with a rock at each end to keep it in place. Then came a careful test with a small pebble, and it did not move at all.",
+        "The frogs hopped across one by one, and so did the picnic family. The bridge held, and {hero} felt proud of the good balance they had found."
+      ]
+    },
+    {
+      "id": "default-great-bread-bake",
+      "kind": "default",
+      "approved": false,
+      "title": "The Great Bread Bake",
+      "vocab": [
+        {
+          "word": "measure",
+          "meaning": "find out how much of something there is"
+        },
+        {
+          "word": "tender",
+          "meaning": "soft and gentle"
+        }
+      ],
+      "talkQuestion": "What is something you like to measure or count when you help at home?",
+      "paragraphs": [
+        "Saturday was bread day, and {hero} was in charge of the measuring cups. Each one had to measure exactly right. One cup of flour, two spoons of sugar, and a pinch of salt, just like the recipe said.",
+        "The flour went up in a cloud, and {hero} was soon covered in white dust from head to toe. The cat sneezed, the dog barked, and nobody could stop giggling.",
+        "But {hero} measured again, carefully, and kneaded the dough gently until it felt soft and smooth. \"Tender,\" said Grandma. \"Just like that.\"",
+        "While the bread baked, the whole house smelled warm and golden. {Hero} sat on a stool and watched through the oven window, very proud.",
+        "The loaf came out crusty on the outside and soft on the inside. {Hero} carried it next door, and the neighbour said it was the best bread on the street."
+      ]
+    },
+    {
+      "id": "default-library-lights",
+      "kind": "default",
+      "approved": false,
+      "title": "The Library Lights Flicked On",
+      "vocab": [
+        {
+          "word": "gather",
+          "meaning": "bring things or people together"
+        },
+        {
+          "word": "whisper",
+          "meaning": "to speak very softly"
+        }
+      ],
+      "talkQuestion": "Who do you like to gather with for a story? What makes a story cosy?",
+      "paragraphs": [
+        "At the library, the lights flicked on just as the story time began. Everybody was there: the grandmas, the babies, and one very tall giraffe puppet.",
+        "The librarian needed help to gather the picture books and place them back on the shelves. {Hero} raised a hand and said, \"I can help with the blue ones.\"",
+        "Then a small bell rang, and the room went quiet. Everyone began to whisper, because the librarian had a finger on her lips and a twinkle in her eye.",
+        "The book she read was about a sleepy bear who kept finding new things to do. Every time the bear yawned, the children yawned too, and the giraffe yawned loudest of all.",
+        "When the story ended, {hero} had found the right shelf for every book, and the librarian gave a thumbs up. Then everyone went home with a good book to share."
+      ]
+    },
+    {
+      "id": "interest-animals",
+      "kind": "interest",
+      "approved": false,
+      "title": "The Kitten Who Needed a Sign",
+      "vocab": [
+        {
+          "word": "gentle",
+          "meaning": "kind and careful with a living thing"
+        },
+        {
+          "word": "reliable",
+          "meaning": "someone you can always count on"
+        }
+      ],
+      "talkQuestion": "Who is gentle with an animal you know? How do you show you can be trusted?",
+      "paragraphs": [
+        "The animal shelter had a fluffy grey kitten named Pip who needed a new home. The sign on the door said \"Free to a good home,\" but nobody had read it yet.",
+        "{Hero} thought about what would make a family feel sure about Pip. \"A good sign tells the truth,\" said {hero}, and they got out the crayons.",
+        "The sign showed Pip's favourite toy, a crinkly ball, and a note that said Pip likes a gentle hand and a quiet lap. Everyone who walked by stopped to read it and grin.",
+        "A small boy with muddy boots asked for a closer look. Pip climbed right onto his shoes and went to sleep, which was the most reliable answer anyone could want.",
+        "The boy's family took Pip home that afternoon. {Hero} waved goodbye to the kitten, proud that the sign had done its job."
+      ],
+      "interest": "animals"
+    },
+    {
+      "id": "interest-art",
+      "kind": "interest",
+      "approved": false,
+      "title": "The Mural That Changed Colours",
+      "vocab": [
+        {
+          "word": "vivid",
+          "meaning": "very bright and strong in colour"
+        },
+        {
+          "word": "blend",
+          "meaning": "mix colours together so they join smoothly"
+        }
+      ],
+      "talkQuestion": "Which colour do you think is the most vivid? What colours would you mix to make a new one?",
+      "paragraphs": [
+        "The wall at the community centre was bare and waiting for a mural. {Hero} had a pot of paint, a big brush, and a plan for a rainbow garden.",
+        "Then the rain started, and the paint ran down the wall in puddles. {Hero} laughed, wiped a corner clean, and tried again with a new idea.",
+        "{Hero} tried to blend blue and yellow on the palette until they made a bright green. {Hero} painted the stems, and a red bird landed right in the middle to watch.",
+        "By the end of the day, the mural had sunflowers, a tiny ladybird, and a vivid purple sky. Even the rain had left some lovely puddles of colour.",
+        "The children from down the street came to look, and each of them painted one leaf. The whole wall glowed, and {hero} stepped back to admire it."
+      ],
+      "interest": "art"
+    },
+    {
+      "id": "interest-building",
+      "kind": "interest",
+      "approved": false,
+      "title": "The Tower That Kept Falling",
+      "vocab": [
+        {
+          "word": "foundation",
+          "meaning": "the solid base that something is built on"
+        },
+        {
+          "word": "sturdy",
+          "meaning": "strong and steady, not easy to knock over"
+        }
+      ],
+      "talkQuestion": "What do you think a building needs at the bottom to stay up?",
+      "paragraphs": [
+        "{Hero} wanted to build the tallest tower in the playroom, all the way to the light fixture. The first tower fell down before the blocks were even high.",
+        "\"A tower needs a good foundation,\" said Dad, and he showed {hero} how wide the bottom should be. Then the tower got a sturdy base of big, flat blocks.",
+        "It grew one level at a time. Every few blocks, {hero} checked whether it leaned, using a ruler and one squint with one eye closed.",
+        "Then the dog walked in with a tail like a windmill, and the tower wobbled. But the base held firm, and the tower only swayed and stood up straight again.",
+        "By bedtime, the tower reached the light fixture. {Hero} said goodnight to it and promised to leave it standing until morning."
+      ],
+      "interest": "building"
+    },
+    {
+      "id": "interest-sports",
+      "kind": "interest",
+      "approved": false,
+      "title": "The Ribbon Relay",
+      "vocab": [
+        {
+          "word": "teamwork",
+          "meaning": "working together to reach a goal"
+        },
+        {
+          "word": "persist",
+          "meaning": "keep trying even when it is hard"
+        }
+      ],
+      "talkQuestion": "When has teamwork helped you finish something? What helps you keep trying?",
+      "paragraphs": [
+        "The relay team had one ribbon and four runners. {Hero} was up next, and the baton felt slippery in sweaty hands.",
+        "The first runner tripped on the grass, and the baton skidded across the line. Everyone gasped, but {hero} cheered loudly, \"You can do it, keep going!\"",
+        "That is teamwork: passing the ribbon back, cheering, and helping each other up. The next runner jumped over the puddle and kept going.",
+        "{Hero} had to persist through a long, tired lap around the field, counting strides to keep a steady pace. The ribbon felt heavier with every step.",
+        "When {hero} crossed the line with the ribbon held high, the whole team leapt up and down. The sun seemed to shine even brighter on the field."
+      ],
+      "interest": "sports"
+    },
+    {
+      "id": "interest-nature",
+      "kind": "interest",
+      "approved": false,
+      "title": "The Pond That Was Too Quiet",
+      "vocab": [
+        {
+          "word": "observe",
+          "meaning": "watch carefully and notice details"
+        },
+        {
+          "word": "habitat",
+          "meaning": "the place where an animal or plant lives"
+        }
+      ],
+      "talkQuestion": "What does a frog need in its habitat to be happy? What have you observed in a garden?",
+      "paragraphs": [
+        "{Hero} went to the pond with a notebook and a pencil, to see what was living there. It was strangely quiet, and nothing seemed to be moving.",
+        "So {hero} sat very still and began to observe. Under a lily pad a tadpole wiggled, and at the edge a dragonfly rested on a reed.",
+        "A tiny frog came out to see who was watching. {Hero} drew it carefully, with four legs and very large eyes, and wrote its name in the notebook.",
+        "Every creature in the pond had its own habitat: the tadpoles near the weeds, the dragonfly on the reeds, and the frog on the warm stones.",
+        "By sunset, the pond was buzzing with frogs singing and crickets chirping. {Hero} closed the notebook and said, \"Thank you for being so busy.\""
+      ],
+      "interest": "nature"
+    },
+    {
+      "id": "interest-space",
+      "kind": "interest",
+      "approved": false,
+      "title": "The Comet That Came to Class",
+      "vocab": [
+        {
+          "word": "orbit",
+          "meaning": "the path one thing takes around another in space"
+        },
+        {
+          "word": "astronomer",
+          "meaning": "a person who studies stars and space"
+        }
+      ],
+      "talkQuestion": "If you could be an astronomer for a day, what would you look at through a telescope?",
+      "paragraphs": [
+        "The class was waiting for a comet to pass in the night sky, and {hero} had a big job: keep the star chart right side up.",
+        "The chart showed the comet's path, its orbit, around the sun. \"It goes round and round, but very slowly,\" said the teacher, who was once an astronomer.",
+        "That night, {hero} lay on the grass with a blanket and a flashlight covered in red paper, so the sky stayed dark and the stars stayed bright.",
+        "A tiny light went streaking past, and the whole class shouted, \"There it is!\" Even the teacher, who was a real astronomer, forgot to take notes.",
+        "Back inside, {hero} drew the comet on the star chart with a long bright tail. The teacher said it was the finest chart she had ever seen."
+      ],
+      "interest": "space"
+    },
+    {
+      "id": "interest-music",
+      "kind": "interest",
+      "approved": false,
+      "title": "The Drum That Would Not Keep Time",
+      "vocab": [
+        {
+          "word": "rhythm",
+          "meaning": "a steady pattern of beats in music"
+        },
+        {
+          "word": "harmony",
+          "meaning": "notes that sound good when played together"
+        }
+      ],
+      "talkQuestion": "What is your favourite rhythm? Can you clap a beat that matches a song?",
+      "paragraphs": [
+        "The school band was ready to play, but the drum kept racing ahead. Boom-boom-boom went too fast, and nobody could sing along.",
+        "{Hero} tapped the drum and counted out loud, one, two, three, four. \"Keep your rhythm steady,\" said {hero}, and the drummer nodded.",
+        "Then the flute came in, and the drum found its place. Together they made a happy harmony that filled the whole hall.",
+        "A dog in the front row started howling in tune, which made everyone giggle so hard the drummer missed a beat. They started again from the top.",
+        "At the end of the song, {hero} took a bow with the drumsticks held high, and the whole band bowed too. The drum had kept perfect time."
+      ],
+      "interest": "music"
+    },
+    {
+      "id": "interest-cooking",
+      "kind": "interest",
+      "approved": false,
+      "title": "The Soup With Too Many Carrots",
+      "vocab": [
+        {
+          "word": "measure",
+          "meaning": "find out how much of something there is"
+        },
+        {
+          "word": "simmer",
+          "meaning": "cook gently just below boiling"
+        }
+      ],
+      "talkQuestion": "Which ingredient would you add to soup, and why? How do you know when it is ready?",
+      "paragraphs": [
+        "Grandma's soup needed onions, potatoes, and a few carrots. {Hero} had a plan to make it as a surprise for dinner.",
+        "{Hero} started to measure, but the carrots kept going in. Then came one more, and another, until the pot looked like a rainbow of orange.",
+        "\"Too many carrots,\" laughed Grandma. \"We can fix that by adding water and letting it simmer slowly.\" So they set the pot on the stove to bubble gently.",
+        "While it simmered, the kitchen filled with a lovely, warm smell. {Hero} stirred very slowly and tasted a spoonful, with a little nod of approval.",
+        "At dinner, everyone had a bowl of orange soup, with a sprinkle of parsley on top. Grandma said it was the best soup she had ever eaten with carrots in it."
+      ],
+      "interest": "cooking"
+    }
+  ]
+}

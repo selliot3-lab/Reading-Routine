@@ -11,6 +11,7 @@ import { getStripe } from "@/lib/stripe";
 import { runForChild } from "@/lib/routine";
 import { loadBookSequence } from "@/lib/books/db";
 import { nextLessonAfter, placeAtLesson, placeFromStart } from "@/lib/books/policy";
+import { cleanInterest, cleanNickname } from "@/lib/story/grownUp";
 
 async function requireParent() {
   const parent = await currentParent();
@@ -158,6 +159,25 @@ export async function confirmNextLesson(formData: FormData) {
   const next = nextLessonAfter(await loadBookSequence(), child.allowedThroughLesson);
   if (next !== null) {
     await db.update(schema.children).set({ allowedThroughLesson: next }).where(eq(schema.children.id, child.id));
+  }
+  revalidatePath("/account");
+}
+
+/** Grown-up read-aloud settings: a preset interest, a valid nickname, the personalised toggle, or swap to another default story. */
+export async function setGrownUpStory(formData: FormData) {
+  const parent = await requireParent();
+  const childId = String(formData.get("childId"));
+  const child = await db.query.children.findFirst({ where: and(eq(schema.children.id, childId), eq(schema.children.parentId, parent.id)) });
+  if (!child) redirect("/account");
+  if (formData.get("swap") === "1") {
+    await db.update(schema.children).set({ storySwap: child.storySwap + 1 }).where(eq(schema.children.id, child.id));
+  } else {
+    const interest = cleanInterest(String(formData.get("interest") ?? ""));
+    const nickname = cleanNickname(String(formData.get("nickname") ?? ""));
+    await db
+      .update(schema.children)
+      .set({ storyInterest: interest, storyNickname: nickname, storyPersonal: formData.get("personal") === "on" && interest !== null })
+      .where(eq(schema.children.id, child.id));
   }
   revalidatePath("/account");
 }

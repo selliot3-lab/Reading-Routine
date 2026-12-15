@@ -4,10 +4,11 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { currentParent } from "@/lib/auth";
 import { INTERESTS } from "@/lib/content";
+import { PRESET_INTERESTS, STORIES, chooseGrownUp } from "@/lib/story/grownUp";
 import { MAX_LEVEL, getLevel } from "@/lib/curriculum";
 import { TIMEZONES, formatLongDate } from "@/lib/time";
 import { isStripeConfigured } from "@/lib/env";
-import { confirmNextLesson, openBillingPortal, requestBookRepeat, sendNow, setBookPaused, setBookPlacement, setPaused, signOut, updateChild, updateSchedule } from "./actions";
+import { setGrownUpStory, confirmNextLesson, openBillingPortal, requestBookRepeat, sendNow, setBookPaused, setBookPlacement, setPaused, signOut, updateChild, updateSchedule } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -104,6 +105,53 @@ export default async function Account() {
             </form>
             <details>
               <summary style={{ cursor: "pointer", fontWeight: 700 }}>Edit interests, people and pets</summary>
+              <details style={{ marginTop: 14 }}>
+                <summary style={{ cursor: "pointer", fontWeight: 700 }}>Grown-up read-aloud: story settings</summary>
+                <p style={{ marginTop: 10 }}>
+                  Every night&apos;s email has a grown-up read-aloud. Choose an interest and a first name for a personalised version, or swap to another story.
+                </p>
+                <form action={setGrownUpStory} style={{ marginTop: 10 }}>
+                  <input type="hidden" name="childId" value={k.id} />
+                  <div className="field">
+                    <label htmlFor={`interest-${k.id}`}>Interest</label>
+                    <select id={`interest-${k.id}`} name="interest" defaultValue={k.storyInterest ?? ""}>
+                      <option value="">No interest (default stories)</option>
+                      {PRESET_INTERESTS.map((i) => (
+                        <option key={i.id} value={i.id}>{i.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`nick-${k.id}`}>Nickname for the story (optional, up to 12 letters)</label>
+                    <input id={`nick-${k.id}`} name="nickname" maxLength={12} defaultValue={k.storyNickname ?? ""} autoComplete="off" />
+                  </div>
+                  <label style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 400 }}>
+                    <input type="checkbox" name="personal" defaultChecked={k.storyPersonal} style={{ width: 20, height: 20 }} />
+                    Use the personalised version when there is an interest
+                  </label>
+                  <button className="btn" style={{ marginTop: 10 }}>Save story settings</button>
+                </form>
+                <form action={setGrownUpStory} style={{ marginTop: 10 }}>
+                  <input type="hidden" name="childId" value={k.id} />
+                  <input type="hidden" name="swap" value="1" />
+                  <button className="btn">Swap to another story</button>
+                </form>
+                <p style={{ marginTop: 10, fontSize: 15 }}>
+                  {(() => {
+                    const approved = STORIES.some((s) => s.approved);
+                    if (!approved) return "Stories are waiting for founder review. Tonight's email will not include a grown-up story until they are approved.";
+                    const pick = chooseGrownUp({
+                      interest: k.storyInterest,
+                      nickname: k.storyNickname,
+                      personal: k.storyPersonal,
+                      recentIds: [],
+                      swap: k.storySwap,
+                      dayIndex: Math.floor(Date.now() / 86_400_000),
+                    });
+                    return `Next story preview: ${pick.title}${pick.personalised ? " (personalised)" : ""}.`;
+                  })()}
+                </p>
+              </details>
               <details style={{ marginTop: 14 }}>
                 <summary style={{ cursor: "pointer", fontWeight: 700 }}>Printed book: starting point and pause</summary>
                 <p style={{ marginTop: 10 }}>

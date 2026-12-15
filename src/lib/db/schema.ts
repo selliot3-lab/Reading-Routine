@@ -20,6 +20,8 @@ export const parents = pgTable("parents", {
   firstName: text("first_name"),
   /** IANA zone, e.g. America/Toronto */
   timezone: text("timezone").notNull().default("America/Toronto"),
+  /** ISO 3166-1 alpha-2 country, set at signup. Paid signup only for cleared countries. */
+  country: text("country"),
   /** Local delivery time "HH:MM", 24h */
   deliveryTime: text("delivery_time").notNull().default("18:30"),
   stripeCustomerId: text("stripe_customer_id"),
@@ -74,6 +76,12 @@ export const children = pgTable(
     bookPaused: boolean("book_paused").notNull().default(false),
     /** Parent asked for tonight's book again. Cleared after it's sent. */
     bookRepeat: boolean("book_repeat").notNull().default(false),
+    /** Grown-up story settings (all optional): a preset interest, a valid first name, and whether to use the personalised variant. */
+    storyInterest: text("story_interest"),
+    storyNickname: text("story_nickname"),
+    storyPersonal: boolean("story_personal").notNull().default(false),
+    /** Moves the default story rotation forward when the parent asks for another story. */
+    storySwap: integer("story_swap").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("children_parent_idx").on(t.parentId)],
@@ -87,6 +95,10 @@ export type RoutineStory = {
   beforeQuestion?: string;
   /** Which library story this was, so a child never hears the same one twice. */
   storyId?: string;
+  /** Two words for the grown-up read-aloud, each with a tiny meaning. */
+  vocab?: { word: string; meaning: string }[];
+  /** True when the story is the child's personalised variant. */
+  personalised?: boolean;
 };
 
 export type RoutineSparkWord = {

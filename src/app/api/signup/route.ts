@@ -9,6 +9,7 @@ import { getStripe, subscriptionItems } from "@/lib/stripe";
 import { createLoginLink } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { welcomeEmail } from "@/lib/emails";
+import { paidSignupAllowed } from "@/lib/markets";
 
 const short = (max: number) => z.string().trim().max(max);
 
@@ -25,6 +26,8 @@ const Body = z.object({
     }
   }, "Unknown time zone"),
   consent: z.literal(true),
+  /** ISO 3166-1 alpha-2, e.g. "CA". Signup is refused unless the country is cleared. */
+  country: z.string().trim().toUpperCase().length(2),
   children: z
     .array(
       z.object({
@@ -48,6 +51,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Some details are missing or invalid. Please check the form." }, { status: 400 });
   }
   const b = parsed.data;
+  // Fail closed: nothing is created, and no payment or trial starts, unless the country is cleared.
+  if (!paidSignupAllowed(b.country, env.PAID_SIGNUP_COUNTRIES)) {
+    return NextResponse.json({ error: "The Reading Routine is not available in your country yet." }, { status: 403 });
+  }
   const email = b.email.toLowerCase();
   const knownInterests = new Set(INTERESTS.map((i) => i.id));
 
@@ -62,12 +69,12 @@ export async function POST(req: Request) {
   const [parent] = existing
     ? await db
         .update(schema.parents)
-        .set({ firstName: b.firstName || null, deliveryTime: b.deliveryTime, timezone: b.timezone, consentAt: new Date() })
+        .set({ firstName: b.firstName || null, deliveryTime: b.deliveryTime, timezone: b.timezone, country: b.country, consentAt: new Date() })
         .where(eq(schema.parents.id, existing.id))
         .returning()
     : await db
         .insert(schema.parents)
-        .values({ email, firstName: b.firstName || null, deliveryTime: b.deliveryTime, timezone: b.timezone, consentAt: new Date() })
+        .values({ email, firstName: b.firstName || null, deliveryTime: b.deliveryTime, timezone: b.timezone, country: b.country, consentAt: new Date() })
         .returning();
 
   // A restarted sign-up replaces any children from an unfinished attempt.

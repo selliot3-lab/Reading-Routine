@@ -1,5 +1,6 @@
 "use client";
 
+import { MARKETS } from "@/lib/markets";
 import { useEffect, useMemo, useState } from "react";
 import { PlacementTest } from "./PlacementTest";
 
@@ -41,6 +42,7 @@ export function Onboarding(props: { interests: Interest[]; checkpoints: Checkpoi
   const [active, setActive] = useState(0);
   const [deliveryTime, setDeliveryTime] = useState("18:00");
   const [timezone, setTimezone] = useState("America/Toronto");
+  const [country, setCountry] = useState("CA");
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -84,6 +86,7 @@ export function Onboarding(props: { interests: Interest[]; checkpoints: Checkpoi
           firstName: parentName,
           deliveryTime,
           timezone,
+          country,
           consent,
           children: kids.map((k) => ({
             firstName: k.firstName.trim(),
@@ -346,6 +349,20 @@ export function Onboarding(props: { interests: Interest[]; checkpoints: Checkpoi
           <p>
             14 days free, then <strong>${10 + 8 * (kids.length - 1)} CAD a month</strong>. Cancel anytime from your account.
           </p>
+          <div className="field">
+            <label htmlFor="signup-country">Where do you live?</label>
+            <select id="signup-country" value={country} onChange={(e) => setCountry(e.target.value)}>
+              {MARKETS.map((m) => (
+                <option key={m.code} value={m.code} disabled={m.status !== "pilot" && m.status !== "cleared"}>
+                  {m.name}
+                  {m.status === "pilot" || m.status === "cleared" ? "" : " (not available yet)"}
+                </option>
+              ))}
+            </select>
+            <p className="muted" style={{ fontSize: 14, margin: "6px 0 0" }}>
+              Paid signup is open only in the countries listed here. Other countries can read the Questions page while we review them.
+            </p>
+          </div>
           <div style={{ fontSize: 15, lineHeight: 1.55, margin: "14px 0", padding: "10px 12px", border: "1px solid #161616" }} aria-label="Before you pay">
             <p style={{ margin: "0 0 6px" }}><strong>Before you pay</strong></p>
             <ul style={{ margin: 0, paddingLeft: 20 }}>

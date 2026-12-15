@@ -8,6 +8,8 @@ function opt(name: string, fallback = ""): string {
 
 export const env = {
   APP_URL: opt("APP_URL", "http://localhost:3000"),
+  /** Comma-separated ISO country codes allowed to pay (fail closed). Pilot: CA. */
+  PAID_SIGNUP_COUNTRIES: opt("PAID_SIGNUP_COUNTRIES", "CA"),
   DATABASE_URL: opt("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/reading_routine"),
   /** Signs login sessions and one-click links. At least 32 random characters. */
   SESSION_SECRET: opt("SESSION_SECRET", "dev-only-secret-change-me-dev-only-secret"),
