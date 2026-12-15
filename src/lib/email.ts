@@ -1,3 +1,4 @@
+import { STAGING } from "@/lib/siteMode";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
@@ -60,6 +61,11 @@ export function buildMime(email: Email, from: string): string {
 }
 
 export async function sendEmail(email: Email): Promise<void> {
+  // Private preview: nothing is sent.
+  if (STAGING) {
+    console.log("[staging] email not sent:", email.subject);
+    return;
+  }
   if (env.EMAIL_TRANSPORT === "outbox") {
     // Local development: write the email to ./.outbox so it can be opened in a browser.
     const dir = path.join(process.cwd(), ".outbox");

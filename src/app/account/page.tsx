@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { STAGING } from "@/lib/siteMode";
+import { StagingNotice } from "../StagingNotice";
 import { redirect } from "next/navigation";
 import { desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -22,6 +24,7 @@ const STATUS: Record<string, string> = {
 };
 
 export default async function Account() {
+  if (STAGING) return <StagingNotice>Accounts open later. This is a private preview.</StagingNotice>;
   const parent = await currentParent();
   if (!parent) redirect("/account/login");
   const kids = await db.query.children.findMany({ where: eq(schema.children.parentId, parent.id) });

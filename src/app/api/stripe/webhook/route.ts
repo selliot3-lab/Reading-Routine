@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { env } from "@/lib/env";
+import { STAGING } from "@/lib/siteMode";
 import { getStripe, statusFrom } from "@/lib/stripe";
 import { createLoginLink } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
@@ -44,6 +45,8 @@ async function syncSubscription(sub: Stripe.Subscription) {
 }
 
 export async function POST(req: Request) {
+  // Private preview: payments are not processed.
+  if (STAGING) return new NextResponse(null, { status: 404 });
   const signature = req.headers.get("stripe-signature");
   if (!signature || !env.STRIPE_WEBHOOK_SECRET) return NextResponse.json({ error: "Not configured" }, { status: 400 });
   let event: Stripe.Event;

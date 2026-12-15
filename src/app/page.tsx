@@ -1,5 +1,6 @@
 import Link from "next/link";
 import s from "./page.module.css";
+import { STAGING } from "@/lib/siteMode";
 
 const research = [
   {
@@ -28,7 +29,7 @@ const research = [
   },
   {
     title: "Stories about them teach more",
-    body: "Preschoolers knew more about new words from the parts of a book that were personalized to them than from the parts that weren't. Every bedtime story stars your child, with their people, pets and favourite things.",
+    body: `Preschoolers knew more about new words from the parts of a book that were personalized to them than from the parts that weren't. ${STAGING ? "Personalised stories are coming later." : "Every bedtime story stars your child, with their people, pets and favourite things."}`,
     source: "Kucirkova, Messer & Sheehy, First Language, 2014",
     href: "https://oro.open.ac.uk/40613",
   },
@@ -62,6 +63,7 @@ const faqs = [
     a: "About 15 minutes: around 5 minutes for your child to read to you, 2 for the Spark Words and 8 for the bedtime story.",
   },
   {
+    stagingHide: true,
     q: "What happens when my child finishes all 40 levels?",
     a: "The routine keeps going. Graduates get a chapter of an ongoing book every day, starring them, which they read aloud to you. The focus moves to fluency and vocabulary, and you still read together.",
   },
@@ -70,10 +72,12 @@ const faqs = [
     a: "After each routine you tap Too hard, Just right or Too easy. Each level lasts about two weeks. Three \"too easy\" nights in a row move your child up sooner, and three \"too hard\" nights step them back to build confidence.",
   },
   {
+    stagingHide: true,
     q: "Where is my child's information kept?",
     a: "In Canada. Your child's name, interests and stories are stored and processed on Canadian servers. Payments are handled by Stripe, which never sees your child's details.",
   },
   {
+    stagingHide: true,
     q: "Can I use it for more than one child?",
     a: "Yes. Each child gets their own level, books and stories. The first child is $10 a month and each brother or sister is $8 ($2 off).",
   },
@@ -94,16 +98,20 @@ export default function Home() {
               can already do and takes about fifteen minutes. Print it, or open it on your phone.
             </p>
             <div className={s.cta}>
-              <Link href="/start" className="btn">
-                Start your 14-day free trial
-              </Link>
+              {!STAGING && (
+                <Link href="/start" className="btn">
+                  Start your 14-day free trial
+                </Link>
+              )}
               <Link href="#how" className="btn btn-ghost">
                 See how it works
               </Link>
             </div>
-            <p className="small muted" style={{ marginTop: 14 }}>
-              Then $10 a month. Cancel anytime.
-            </p>
+            {!STAGING && (
+              <p className="small muted" style={{ marginTop: 14 }}>
+                Then $10 a month. Cancel anytime.
+              </p>
+            )}
             <p className={s.teacherBadge}>
               Made by Sarah, a public school teacher and a mom
             </p>
@@ -131,7 +139,7 @@ export default function Home() {
               <p>
                 I built The Reading Routine to make that part easier. Each day, there&apos;s a little book or phonics activity matched
                 to the skills your child is ready to practise, a quick tip on what to say if they get stuck, and a story for you to
-                read to them. You can make that story about your child and something they love. Print it if you like having a real
+                read to them. {STAGING ? "Making the story about your child is coming later." : "You can make that story about your child and something they love."} Print it if you like having a real
                 little book in their hands. If there&apos;s no time to print, pull it up on your phone.
               </p>
               <p>
@@ -142,27 +150,9 @@ export default function Home() {
               <ul className={s.teacherList}>
                 <li>Start from what your child can already do. A short reading check finds their level.</li>
                 <li>Each day: a little book or phonics activity, a quick tip for when they get stuck, and a story for you to read.</li>
-                <li>Make the story about your child and something they love, if you like.</li>
+                <li>{STAGING ? "Making the story about your child is coming later." : "Make the story about your child and something they love, if you like."}</li>
                 <li>Print it for a real little book in their hands, or pull it up on your phone.</li>
               </ul>
-            </div>
-            <div className={s.creds}>
-              <div>
-                <strong>20</strong>
-                years in the classroom
-              </div>
-              <div>
-                <strong>M.Ed.</strong>
-                Master of Education, literacy focus
-              </div>
-              <div>
-                <strong>40</strong>
-                carefully sequenced phonics levels
-              </div>
-              <div>
-                <strong>0</strong>
-                apps to download
-              </div>
             </div>
           </div>
         </div>
@@ -244,7 +234,7 @@ export default function Home() {
             <div>
               <div className={s.mins}>8 MIN</div>
               <h3>You read to them</h3>
-              <p>A brand-new bedtime story starring your child, their friends, family and pets. Fun in the middle, calm at the end, ready for sleep.</p>
+              <p>{STAGING ? "A bedtime story for you to read aloud, with fun in the middle and calm at the end. Starring your child is coming later." : "A brand-new bedtime story starring your child, their friends, family and pets. Fun in the middle, calm at the end, ready for sleep."}</p>
             </div>
           </div>
         </div>
@@ -298,7 +288,7 @@ export default function Home() {
               Biscuit sniffed it and sneezed. It was <u>enormous</u>, bigger than the whole picnic blanket.
             </p>
             <p className="small muted" style={{ margin: 0 }}>
-              Every story stars your child, uses tonight&apos;s three Spark Words at least three times each, and winds down gently for
+              {STAGING ? "Coming later: every story stars your child and " : "Every story stars your child, "}uses tonight&apos;s three Spark Words at least three times each, and winds down gently for
               sleep.
             </p>
           </div>
@@ -356,12 +346,14 @@ export default function Home() {
             </div>
             <div>
               <strong>40+</strong>
-              A chapter a day they read to you, starring them
+              {STAGING ? "Coming later: a chapter a day, starring them" : "A chapter a day they read to you, starring them"}
             </div>
           </div>
         </div>
       </section>
 
+      {!STAGING && (
+        <>
       <section className={`${s.section} stripes`} id="pricing">
         <div className="container">
           <div className={`card ${s.priceCard}`}>
@@ -380,12 +372,14 @@ export default function Home() {
           </div>
         </div>
       </section>
+        </>
+      )}
 
       <section className={s.section}>
         <div className="container" style={{ maxWidth: 760 }}>
           <h2>Questions</h2>
           <div className={s.faq}>
-            {faqs.map((f) => (
+            {faqs.filter((f) => !(STAGING && f.stagingHide)).map((f) => (
               <details key={f.q}>
                 <summary>{f.q}</summary>
                 <p>{f.a}</p>

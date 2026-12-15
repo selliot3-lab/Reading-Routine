@@ -4,6 +4,8 @@ import { createLoginLink } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { loginEmail } from "@/lib/emails";
 import { redirect } from "next/navigation";
+import { STAGING } from "@/lib/siteMode";
+import { StagingNotice } from "../../StagingNotice";
 
 async function requestLink(formData: FormData) {
   "use server";
@@ -18,6 +20,7 @@ async function requestLink(formData: FormData) {
 }
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ sent?: string; expired?: string }> }) {
+  if (STAGING) return <StagingNotice>Sign-in opens later. This is a private preview.</StagingNotice>;
   const { sent, expired } = await searchParams;
   return (
     <div className="stripes" style={{ padding: "48px 0", minHeight: "60vh" }}>

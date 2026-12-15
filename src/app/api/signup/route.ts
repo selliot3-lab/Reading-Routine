@@ -10,6 +10,7 @@ import { createLoginLink } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { welcomeEmail } from "@/lib/emails";
 import { paidSignupAllowed } from "@/lib/markets";
+import { STAGING } from "@/lib/siteMode";
 
 const short = (max: number) => z.string().trim().max(max);
 
@@ -46,6 +47,8 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
+  // Private preview: no accounts or trials are created.
+  if (STAGING) return NextResponse.json({ error: "Sign-ups are not open yet." }, { status: 403 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Some details are missing or invalid. Please check the form." }, { status: 400 });

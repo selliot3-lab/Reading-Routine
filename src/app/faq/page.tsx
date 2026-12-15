@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FAQ } from "@/lib/faq";
+import { STAGING } from "@/lib/siteMode";
+
+// In the private preview, hide answers about billing, prices and data location until they are confirmed.
+const UNCONFIRMED = /billing|subscription|\$|canad|trial|payment|stripe/i;
+const SHOWN = STAGING ? FAQ.filter((i) => !UNCONFIRMED.test(`${i.question} ${i.answer.join(" ")}`)) : FAQ;
 
 export const metadata: Metadata = {
   title: "Questions — The Reading Routine",
@@ -21,7 +26,7 @@ export default function Faq() {
       </p>
       <nav aria-label="Questions on this page" style={{ marginBottom: 20, fontSize: 16 }}>
         <ol style={{ paddingLeft: 22, margin: 0, lineHeight: 1.9 }}>
-          {FAQ.map((item) => (
+          {SHOWN.map((item) => (
             <li key={item.id}>
               <a href={`#${item.id}`}>{item.question}</a>
             </li>
@@ -29,7 +34,7 @@ export default function Faq() {
         </ol>
       </nav>
       <div>
-        {FAQ.map((item) => (
+        {SHOWN.map((item) => (
           <details id={item.id} key={item.id} style={{ borderTop: "1px solid #161616", padding: "2px 0" }}>
             <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 17, minHeight: 44, padding: "12px 28px 12px 0", listStylePosition: "outside" }}>
               {item.question}
