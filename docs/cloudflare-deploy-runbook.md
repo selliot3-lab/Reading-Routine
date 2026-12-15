@@ -32,7 +32,7 @@ Not in scope: custom domain, signups, checkout, subscriber email, cron, database
 npm ci
 npm run lint          # eslint . (must print no errors)
 npx tsc --noEmit
-npx vitest run        # expect 111 passing
+npx vitest run        # expect 138 passing (current integration count)
 npm run cf:build      # expect "OpenNext build complete."
 ```
 

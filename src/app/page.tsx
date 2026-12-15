@@ -223,7 +223,6 @@ export default function Home() {
             love, with new words they’re not ready to read on their own and a chance to snuggle up and enjoy a book together. Both are
             ready for you each night. No searching for the right book.
           </p>
-          <p className="small muted">About 15 minutes, on paper or on your phone.</p>
           <p className="small">
             <Link href="/research#why-two-turns">What the research says, and what it doesn’t prove</Link>
           </p>
@@ -289,7 +288,7 @@ export default function Home() {
             <div className={s.point}>
               <h3>Real practice</h3>
               <p>
-                Their own little book, at exactly their level, gives them a chance to practise the sounds they&apos;re learning
+                Their own little book, matched to their level, gives them a chance to practise the sounds they&apos;re learning
                 and feel the pride of reading it to you, start to finish.
               </p>
             </div>
