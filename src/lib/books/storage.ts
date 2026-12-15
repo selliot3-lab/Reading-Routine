@@ -27,14 +27,14 @@ function requireConfig() {
 const encodePath = (p: string) => p.split("/").map(encodeURIComponent).join("/");
 
 /** Uploads one PDF to the private bucket, replacing any copy with the same key. */
-export async function uploadBook(opts: { key: string; bytes: Uint8Array; fetchImpl?: FetchLike }): Promise<void> {
+export async function uploadBook(opts: { key: string; bytes: Uint8Array; contentType?: string; fetchImpl?: FetchLike }): Promise<void> {
   const c = requireConfig();
   const res = await (opts.fetchImpl ?? fetch)(`${c.base}/storage/v1/object/${c.bucket}/${encodePath(opts.key)}`, {
     method: "POST",
     headers: {
       authorization: `Bearer ${c.key}`,
       apikey: c.key,
-      "content-type": "application/pdf",
+      "content-type": opts.contentType ?? "application/pdf",
       "x-upsert": "true",
     },
     body: opts.bytes as unknown as BodyInit,

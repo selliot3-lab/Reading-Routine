@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { checkBookLink } from "@/lib/books/links";
 import { booksStorageConfigured, signedBookUrl } from "@/lib/books/storage";
 import { bookStorageKey } from "@/lib/books/manifest";
+import { phoneReaderHtml, type PhonePage } from "@/lib/books/phone";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,30 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
 
   if (!booksStorageConfigured()) {
     return new NextResponse("Books are not available yet.", { status: 503, headers: noStore });
+  }
+
+  // "Read on my phone": the same signed, assigned book, shown as upright pages. Same authorisation as the download.
+  if (url.searchParams.get("view") === "phone") {
+    const book = await db.query.bookFiles.findFirst({ where: eq(schema.bookFiles.bookId, routine.bookId) });
+    if (!book) return new NextResponse("Not found", { status: 404, headers: noStore });
+    // The PDF button reuses this same signed link, so it always fetches a fresh download.
+    const pdfUrl = new URL(url);
+    pdfUrl.searchParams.delete("view");
+    const seconds = Number(env.BOOK_DOWNLOAD_SECONDS) || 300;
+    const pages: PhonePage[] | null =
+      book.screenVerified && book.screenPages && book.screenPages.length > 0
+        ? await Promise.all(
+            book.screenPages.map(async (p) => ({
+              label: p.label,
+              role: p.role,
+              alt: p.alt,
+              text: p.text,
+              url: await signedBookUrl({ key: p.key, seconds }),
+            })),
+          )
+        : null;
+    const html = phoneReaderHtml({ title: book.title, pages, pdfUrl: pdfUrl.pathname + pdfUrl.search });
+    return new NextResponse(html, { status: 200, headers: { ...noStore, "Content-Type": "text/html; charset=utf-8" } });
   }
   const signed = await signedBookUrl({ key: bookStorageKey(routine.bookId), seconds: Number(env.BOOK_DOWNLOAD_SECONDS) || 300 });
   return NextResponse.redirect(signed, { status: 302, headers: noStore });

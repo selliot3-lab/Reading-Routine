@@ -1,6 +1,7 @@
 import type { Child, Parent, Routine } from "./db/schema";
 import { env } from "./env";
 import { formatLongDate } from "./time";
+import { coachingFor, type CoachingInput } from "./coaching";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -22,24 +23,26 @@ function layout(body: string, preheader = "") {
 }
 
 const button = (href: string, label: string) =>
-  `<a href="${href}" style="display:inline-block;background:#161616;color:#F6F3EC;text-decoration:none;padding:12px 20px;font-weight:700">${esc(label)}</a>`;
+  `<a href="${esc(href)}" style="display:inline-block;background:#161616;color:#F6F3EC;text-decoration:none;padding:12px 20px;font-weight:700">${esc(label)}</a>`;
 const smallButton = (href: string, label: string) =>
-  `<a href="${href}" style="display:inline-block;border:1.5px solid #161616;color:#161616;text-decoration:none;padding:8px 12px;margin:3px;font-size:13px">${esc(label)}</a>`;
+  `<a href="${esc(href)}" style="display:inline-block;border:1.5px solid #161616;color:#161616;text-decoration:none;padding:8px 12px;margin:3px;font-size:13px">${esc(label)}</a>`;
 
 export function routineEmail(opts: {
   parent: Parent;
   child: Child;
   routine: Routine;
   /** `book` is set when tonight's printed book is delivered by download link instead of attached. */
-  links: { pdf: string; screen: string; book?: string; account?: string; feedback: (v: "too_hard" | "just_right" | "too_easy") => string };
+  links: { pdf: string; screen: string; book?: string; phone?: string; account?: string; feedback: (v: "too_hard" | "just_right" | "too_easy") => string };
   /** The printed book's format from the send order, e.g. "Foldable mini-book, Letter landscape". */
   bookFormat?: string;
   /** The printed book's purpose from the send order, e.g. "Phonics", "Assisted story". */
   bookPurpose?: string;
   /** Set when book delivery is on but tonight has no printable book: the reason, e.g. "not-placed". */
   bookHold?: string;
+  /** The book's title from the send order, used as the coaching example. */
+  bookTitle?: string;
 }) {
-  const { child, routine, links, bookFormat, bookPurpose, bookHold } = opts;
+  const { child, routine, links, bookFormat, bookPurpose, bookHold, bookTitle } = opts;
   const chapter = routine.mode === "chapter";
   const hasBook = Boolean(links.book);
   const waiting = bookHold !== undefined;
@@ -64,9 +67,18 @@ export function routineEmail(opts: {
     ? `<p style="${"text-align:center;margin:0 0 22px;font-size:14px"}"><a href="${links.screen}">Reading from a phone or tablet tonight? Open this version</a></p>
 <p>${name} reads tonight's chapter to you: <em>${esc(routine.story?.title ?? "")}</em>.</p>`
     : `${turnsBlock({ firstName: child.firstName, purpose: bookPurpose, bookHold, hasBook, story: routine.story, account: links.account })}`;
+  const coaching = coachingFor({
+    hasBook,
+    purpose: bookPurpose ?? null,
+    bookTitle: bookTitle ?? null,
+    bookAction: routine.bookAction ?? null,
+    hold: bookHold,
+  } as CoachingInput);
   const html = layout(
     `<p>${intro}</p>
 ${button_}
+${hasBook && links.phone ? `<p style="text-align:center;margin:0 0 18px">${button(links.phone, "Read on my phone")}</p>` : ""}
+${coachingBlock(coaching)}
 <p style="text-align:center;margin:0 0 22px;font-size:14px"><a href="${links.screen}">Reading from a phone or tablet tonight? Open this version</a></p>
 ${body}
 ${!chapter && hasBook && foldable ? `<p style="font-size:14px;background:#fffdf8;border:1px solid #161616;padding:10px 12px"><strong>Making the little book:</strong> print page 1 single-sided. Fold it in half the long way and open it. Fold it in half the short way, then in half again, and open it. Fold it in half the short way and cut along the dashed line, from the fold to where the creases cross. Open it, fold it the long way, push the ends together so the middle opens, and fold the pages into a book with the cover on the front.</p>` : ""}
@@ -77,14 +89,15 @@ ${!chapter && hasBook && foldable ? `<p style="font-size:14px;background:#fffdf8
     `Spark Words: ${words.join(", ")}`,
   );
   const delivery = hasBook
-    ? `Tonight's book for ${child.firstName} is ready to download (link works for ${linkDays} days): ${links.book}\nOr read it on a phone or tablet: ${links.screen}`
+    ? `Tonight's book for ${child.firstName} is ready to download (link works for ${linkDays} days): ${links.book}\nRead on my phone (upright pages, no printing): ${links.phone ?? links.screen}`
     : waiting
       ? `There is no printable book for ${child.firstName} tonight. ${holdMessage(bookHold)}\nOr read it on a phone or tablet: ${links.screen}`
       : `Tonight's routine for ${child.firstName} is attached. Print it: ${links.pdf}\nOr read it on a phone or tablet: ${links.screen}`;
   const storyText = !chapter && routine.story?.paragraphs?.length
     ? `\n\nGrown-up reads: ${routine.story.title}\n\n${routine.story.paragraphs.join("\n\n")}\n\nTwo words for tonight:\n${(routine.story.vocab ?? []).map((v) => `${v.word}: ${v.meaning}`).join("\n")}\n\nAsk: ${routine.story.talkQuestion}`
     : "";
-  const text = `${delivery}${storyText}
+  const text = `${delivery}
+${coachingText(coaching)}${storyText}
 Spark Words: ${words.join(", ")}
 How was it? Too hard: ${links.feedback("too_hard")}
 Just right: ${links.feedback("just_right")}
@@ -104,6 +117,20 @@ function holdMessage(reason: string | undefined): string {
     default:
       return "Your child's printable book is not available tonight.";
   }
+}
+
+/** "Say this tonight": one action for the grown-up, before the two readings. Every email has one. */
+function coachingBlock(c: ReturnType<typeof coachingFor>): string {
+  return `<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin:0 0 18px"><tr><td style="padding:12px 14px;border:2px solid #161616;background:#F6F3EC">
+<p style="margin:0 0 4px"><strong>Say this tonight</strong></p>
+<p style="margin:0 0 6px">${esc(c.action)}</p>
+<p style="margin:0;font-size:14px;color:#3d3d3d">${esc(c.roles)}</p>${c.example ? `
+<p style="margin:6px 0 0;font-size:14px;color:#3d3d3d">${esc(c.example)}</p>` : ""}
+</td></tr></table>`;
+}
+
+function coachingText(c: ReturnType<typeof coachingFor>): string {
+  return `Say this tonight: ${c.action} ${c.roles}${c.example ? ` ${c.example}` : ""}`;
 }
 
 /** "Your child's turn" (practice) and "Your turn" (grown-up read-aloud). Both appear every night, labelled separately. */

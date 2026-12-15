@@ -1,0 +1,60 @@
+{
+  "_about": "Panel layouts for deriving phone pages from single-sheet foldables. A layout applies only to the books listed in verifiedBooks, and each of those was checked by eye against its printable sheet. Any other foldable has no phone pages: the phone view says so and offers the PDF. Rows are numbered from the top; the top row is printed upside down and is rotated 180 degrees. Book 037 is not listed: its labelling is under review.",
+  "foldable-8-panel-letter-landscape": {
+    "verifiedBooks": [
+      "001"
+    ],
+    "grid": {
+      "cols": 4,
+      "rows": 2
+    },
+    "panels": {
+      "4": {
+        "row": 0,
+        "col": 0,
+        "rotate": 180
+      },
+      "3": {
+        "row": 0,
+        "col": 1,
+        "rotate": 180
+      },
+      "2": {
+        "row": 0,
+        "col": 2,
+        "rotate": 180
+      },
+      "1": {
+        "row": 0,
+        "col": 3,
+        "rotate": 180
+      },
+      "5": {
+        "row": 1,
+        "col": 0
+      },
+      "6": {
+        "row": 1,
+        "col": 1
+      },
+      "7": {
+        "row": 1,
+        "col": 2
+      },
+      "cover": {
+        "row": 1,
+        "col": 3
+      }
+    },
+    "readingOrder": [
+      "cover",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ]
+  }
+}

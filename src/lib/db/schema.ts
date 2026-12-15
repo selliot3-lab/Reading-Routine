@@ -159,7 +159,13 @@ export const bookFiles = pgTable("book_files", {
   sha256: text("sha256").notNull(),
   bytes: integer("bytes"),
   importedAt: timestamp("imported_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Phone pages derived from the printable (private storage keys). Null until derived. */
+  screenPages: jsonb("screen_pages").$type<BookScreenPage[] | null>(),
+  /** Set by the owner after checking the derived pages against the printable. Phone view needs it. */
+  screenVerified: boolean("screen_verified").notNull().default(false),
 });
+
+export type BookScreenPage = { n: number; key: string; label: string; role: string; alt: string; text: string };
 
 export const checks = pgTable("checks", {
   id: uuid("id").primaryKey().defaultRandom(),

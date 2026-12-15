@@ -242,12 +242,12 @@ export async function deliverRoutine(routine: Routine, child: Child, parent: Par
     ? await db.query.bookFiles.findFirst({ where: eq(schema.bookFiles.bookId, routine.bookId) })
     : undefined;
   const links = routine.bookId
-    ? { ...routineLinks(routine.token), book: bookLink(routine.token, routine.bookId) }
+    ? { ...routineLinks(routine.token), book: bookLink(routine.token, routine.bookId), phone: `${bookLink(routine.token, routine.bookId)}&view=phone` }
     : routineLinks(routine.token);
   // With book delivery on, a night without a book sends the story only, and never a generated PDF.
   const bookWaiting = env.BOOK_DELIVERY === "on" && !routine.bookId && routine.mode !== "chapter";
   const bookHold = bookWaiting ? (routine.error ?? "").replace(/^held: /, "") || "no-book" : undefined;
-  const email = routineEmail({ parent, child, routine, links, bookFormat: book?.format, bookPurpose: book?.purpose, bookHold });
+  const email = routineEmail({ parent, child, routine, links, bookFormat: book?.format, bookPurpose: book?.purpose, bookTitle: book?.title, bookHold });
   const attachments = routine.bookId || bookWaiting
     ? []
     : [
