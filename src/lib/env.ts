@@ -32,6 +32,13 @@ export const env = {
   EMAIL_TRANSPORT: opt("EMAIL_TRANSPORT", "outbox") as "ses" | "outbox",
   EMAIL_FROM: opt("EMAIL_FROM", "The Reading Routine <hello@thereadingroutine.ca>"),
 
+  // Owner pilot (test mode only). Off unless PILOT_MODE=1. See docs/owner-pilot-plan.md.
+  PILOT_MODE: opt("PILOT_MODE") === "1",
+  PILOT_OWNER_EMAILS: opt("PILOT_OWNER_EMAILS")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean),
+
   // Stripe
   STRIPE_SECRET_KEY: opt("STRIPE_SECRET_KEY"),
   STRIPE_WEBHOOK_SECRET: opt("STRIPE_WEBHOOK_SECRET"),

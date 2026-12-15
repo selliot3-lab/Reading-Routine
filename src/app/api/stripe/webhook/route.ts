@@ -5,6 +5,7 @@ import { db, schema } from "@/lib/db";
 import { env } from "@/lib/env";
 import { STAGING } from "@/lib/siteMode";
 import { getStripe, statusFrom } from "@/lib/stripe";
+import { pilotRefusesEvent } from "@/lib/pilot";
 import { createLoginLink } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { welcomeEmail } from "@/lib/emails";
@@ -55,6 +56,8 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Bad signature" }, { status: 400 });
   }
+  // Owner pilot: test-mode events only. Refuse anything from live mode before it changes data.
+  if (pilotRefusesEvent(event, env.PILOT_MODE)) return NextResponse.json({ error: "Live-mode event refused in pilot" }, { status: 400 });
 
   switch (event.type) {
     case "checkout.session.completed": {
