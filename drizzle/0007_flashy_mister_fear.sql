@@ -1,0 +1,1 @@
+ALTER TABLE "children" ADD COLUMN "placement_verified_at" timestamp with time zone;

@@ -82,6 +82,13 @@ vi.mock("@/lib/stripe", async (importOriginal) => {
   return { ...actual, getStripe: () => fake as unknown as ReturnType<typeof actual.getStripe> };
 });
 
+// The signed-in parent for the pilot's account-bound routes. Set per step, like a browser session.
+const auth = vi.hoisted(() => ({ parentId: null as string | null }));
+vi.mock("@/lib/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth")>()),
+  currentParentId: async () => auth.parentId,
+}));
+
 const DB_URL = process.env.PILOT_DATABASE_URL ?? "";
 const dbOk = /^postgres(ql)?:\/\/[^@]*@(localhost|127\.0\.0\.1):\d+\/reading_pilot/.test(DB_URL);
 const SECRET = "whsec_fixture_not_real";
@@ -90,6 +97,8 @@ const OUT = path.join(process.cwd(), ".outbox");
 
 let SIGNUP: (r: Request) => Promise<Response>;
 let VERIFY: (r: Request) => Promise<Response>;
+let PROFILE: (r: Request) => Promise<Response>;
+let APPLY: (r: Request) => Promise<Response>;
 let WEBHOOK: (r: Request) => Promise<Response>;
 let dispatchDue: (now?: Date) => Promise<any[]>;
 let dbm: any;
@@ -132,6 +141,8 @@ beforeAll(async () => {
   });
   ({ POST: SIGNUP } = await import("../src/app/api/signup/route"));
   ({ POST: VERIFY } = await import("../src/app/api/placement/verify/route"));
+  ({ POST: PROFILE } = await import("../src/app/api/pilot/profile/route"));
+  ({ POST: APPLY } = await import("../src/app/api/pilot/placement/apply/route"));
   ({ POST: WEBHOOK } = await import("../src/app/api/stripe/webhook/route"));
   ({ dispatchDue } = await import("../src/lib/routine"));
   dbm = await import("../src/lib/db");
@@ -143,9 +154,27 @@ beforeAll(async () => {
 
 // ---- helpers -------------------------------------------------------------
 
-async function placementToken(): Promise<string> {
-  const res = await post(VERIFY, { marks: { 1: all, 6: [false, false] } });
-  return (await res.json()).token as string;
+/** The reading check for one child draft. The caller sets the signed-in parent first. */
+function checkChild(childId: string) {
+  return post(VERIFY, { marks: { 1: all, 6: [false, false] }, childId });
+}
+
+/** Owner pilot order, after a verified trial: profile draft, then the bound reading check, then apply. */
+async function placeChild(f: { parentId: string }, name = "Sam (fixture)") {
+  auth.parentId = f.parentId;
+  try {
+    const made = await post(PROFILE, { firstName: name, age: 6, pronouns: "they", interests: [] });
+    expect(made.status, "profile after entitlement").toBe(200);
+    const childId = (await made.json()).childId as string;
+    const check = await post(VERIFY, { marks: { 1: all, 6: [false, false] }, childId });
+    expect(check.status, "reading check bound to this child").toBe(200);
+    const token = (await check.json()).token as string;
+    const applied = await post(APPLY, { childId, token });
+    expect(applied.status, "placement applied").toBe(200);
+    return childId;
+  } finally {
+    auth.parentId = null;
+  }
 }
 
 const uniqueEmail = (tag: string) => `pilot-wh-${tag}-${Math.random().toString(36).slice(2, 9)}@example.invalid`;
@@ -161,9 +190,6 @@ async function signupCA(tag: string, plan: "monthly" | "annual") {
     country: "CA",
     plan,
     billing: { country: "CA", region: "ON" },
-    children: [
-      { firstName: "Sam (fixture)", age: 6, pronouns: "they", interests: [], favouriteThings: null, specialPeople: [], pets: [], placementToken: await placementToken() },
-    ],
   });
   expect(res.status, `signup ${tag}`).toBe(200);
   const session = [...st.sessions.values()].pop();
@@ -348,6 +374,8 @@ describe.skipIf(!dbOk)("pilot webhooks through the real routes, disposable Postg
 
   it("L. nightly dispatch: entitled families get exactly one PDF email per day; grace and final cancel are honoured", async () => {
     const [A, B, C, F, D, E] = ["A", "B", "C", "F", "D", "E"].map((k) => family[k]);
+    // Owner pilot order: each entitled family places its child after the trial is confirmed, before any book.
+    for (const f of [A, B, D, E]) await placeChild(f);
 
     // Day 1. A and B are trialing, D is active, E is past_due (Stripe retrying: still entitled). C and F are not.
     await dispatchDue(DAY(0));
@@ -378,6 +406,99 @@ describe.skipIf(!dbOk)("pilot webhooks through the real routes, disposable Postg
     expect({ A: outboxFor(A.email).routine, D: outboxFor(D.email).routine, E: outboxFor(E.email).routine })
       .toEqual({ A: 3, D: 3, E: 2 });
   }, 120_000);
+
+  it("N. before checkout confirms, the child routes refuse: no profile, no check, no child row", async () => {
+    const f = await signupCA("n", "monthly");
+    expect(await parentStatus(f.parentId)).toBe("none");
+    auth.parentId = f.parentId;
+    try {
+      expect((await post(PROFILE, { firstName: "Sam (fixture)", age: 6, pronouns: "they", interests: [] })).status).toBe(403);
+      expect((await post(VERIFY, { marks: { 1: all, 6: [false, false] }, childId: "00000000-0000-4000-8000-000000000001" })).status).toBe(403);
+    } finally {
+      auth.parentId = null;
+    }
+    const kids = await dbm.db.query.children.findMany({ where: eqFn(schemaM.children.parentId, f.parentId) });
+    expect(kids).toHaveLength(0);
+  });
+
+  it("O. a cancelled family cannot place a child, and the child routes refuse", async () => {
+    const f = await signupCA("o", "monthly");
+    completeCheckout(f.session);
+    await send(event("checkout.session.completed", f.session));
+    setSub(f.subId, { status: "canceled" });
+    await send(event("customer.subscription.deleted", st.subs.get(f.subId)));
+    auth.parentId = f.parentId;
+    try {
+      expect((await post(PROFILE, { firstName: "Sam (fixture)", age: 6, pronouns: "they", interests: [] })).status).toBe(403);
+    } finally {
+      auth.parentId = null;
+    }
+  });
+
+  it("P. a reading check is bound to one parent and child, expires, and applies once", async () => {
+    const owner = await signupCA("p", "monthly");
+    completeCheckout(owner.session);
+    await send(event("checkout.session.completed", owner.session));
+    const other = await signupCA("p2", "annual");
+    completeCheckout(other.session);
+    await send(event("checkout.session.completed", other.session));
+
+    auth.parentId = owner.parentId;
+    const made = await post(PROFILE, { firstName: "Sam (fixture)", age: 6, pronouns: "they", interests: [] });
+    const childId = (await made.json()).childId as string;
+    const token = (await (await checkChild(childId)).json()).token as string;
+    auth.parentId = other.parentId;
+    const otherChild = (await (await post(PROFILE, { firstName: "Alex (fixture)", age: 7, pronouns: "he", interests: [] })).json()).childId as string;
+    // Another family's child with this token: refused, and nothing is applied.
+    expect((await post(APPLY, { childId: otherChild, token })).status).toBe(400);
+    expect((await dbm.db.query.children.findFirst({ where: eqFn(schemaM.children.id, otherChild) })).placementVerifiedAt).toBeNull();
+
+    auth.parentId = owner.parentId;
+    expect((await post(APPLY, { childId, token })).status).toBe(200);
+    // Replay of the same token for the same child: refused, the level is not changed again.
+    expect((await post(APPLY, { childId, token })).status).toBe(409);
+    auth.parentId = null;
+
+    // An expired token (more than two hours old) is refused.
+    const late = await signupCA("p3", "monthly");
+    completeCheckout(late.session);
+    await send(event("checkout.session.completed", late.session));
+    auth.parentId = late.parentId;
+    const lateChild = (await (await post(PROFILE, { firstName: "Robin (fixture)", age: 5, pronouns: "they", interests: [] })).json()).childId as string;
+    const lateToken = (await (await checkChild(lateChild)).json()).token as string;
+    vi.setSystemTime(Date.now() + 3 * 3_600_000);
+    try {
+      expect((await post(APPLY, { childId: lateChild, token: lateToken })).status).toBe(400);
+    } finally {
+      vi.useRealTimers();
+      auth.parentId = null;
+    }
+  });
+
+  it("Q. books and sends stay withheld until the placement is applied, and no answers are kept", async () => {
+    const f = await signupCA("q", "monthly");
+    completeCheckout(f.session);
+    await send(event("checkout.session.completed", f.session));
+    auth.parentId = f.parentId;
+    // Favourite things, special people and pets are not part of the pilot profile: refused.
+    expect((await post(PROFILE, { firstName: "Sam (fixture)", age: 6, pronouns: "they", interests: [], favouriteThings: "dinosaurs" })).status).toBe(400);
+    const childId = (await (await post(PROFILE, { firstName: "Sam (fixture)", age: 6, pronouns: "they", interests: [] })).json()).childId as string;
+    auth.parentId = null;
+
+    await dispatchDue(DAY(0));
+    expect(outboxFor(f.email).routine).toBe(0);
+
+    auth.parentId = f.parentId;
+    const checked = await checkChild(childId);
+    expect((await post(APPLY, { childId, token: (await checked.json()).token })).status).toBe(200);
+    auth.parentId = null;
+    const kid = await dbm.db.query.children.findFirst({ where: eqFn(schemaM.children.id, childId) });
+    expect(kid).toMatchObject({ placement: null, favouriteThings: null, specialPeople: [], pets: [] });
+    expect(kid.placementVerifiedAt).toBeInstanceOf(Date);
+
+    await dispatchDue(DAY(0));
+    expect(outboxFor(f.email).routine).toBe(1);
+  });
 
   it("M. no public writes and no network: nothing was fetched, and the public folder is unchanged", () => {
     expect(fetchSpy).not.toHaveBeenCalled();

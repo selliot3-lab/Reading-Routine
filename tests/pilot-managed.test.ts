@@ -11,7 +11,7 @@ const env = {
   STRIPE_PRICE_MONTHLY_USD: "price_fixture_monthly_usd",
   PILOT_CHECKOUT_CURRENCIES: "CAD",
 };
-const ca: PreflightInput = { country: "CA", plan: "monthly", billingCountry: "CA", billingRegion: "ON", childCount: 1, hasStripeKey: true };
+const ca: PreflightInput = { country: "CA", plan: "monthly", billingCountry: "CA", billingRegion: "ON", childCount: 0, hasStripeKey: true };
 
 const params = (plan: "monthly" | "annual" = "monthly") =>
   buildManagedCheckoutParams({ plan: PLANS[`${plan}:CAD`], priceId: `price_fixture_${plan}_cad`, customerId: "cus_fixture", parentId: "parent-1", appUrl: "http://localhost:3000/" });
@@ -79,7 +79,7 @@ describe("pilot preflight: refuses before any write", () => {
     expect(pilotPreflight({ ...ca, billingRegion: "QC" }, env)).toMatchObject({ ok: false, reason: "quebec-excluded" });
     expect(pilotPreflight({ ...ca, billingCountry: "US", billingRegion: "NY" }, env)).toMatchObject({ ok: false, reason: "billing-country-mismatch" });
     expect(pilotPreflight({ ...ca, billingRegion: "" }, env)).toMatchObject({ ok: false, reason: "region-missing" });
-    expect(pilotPreflight({ ...ca, childCount: 2 }, env)).toMatchObject({ ok: false, reason: "one-child-only" });
+    expect(pilotPreflight({ ...ca, childCount: 1 }, env)).toMatchObject({ ok: false, status: 400, reason: "children-before-checkout" });
   });
   it("refuses a missing plan, an unknown plan and a missing Stripe key", () => {
     expect(pilotPreflight({ ...ca, plan: undefined }, env)).toMatchObject({ ok: false, status: 400, reason: "plan-required" });
@@ -87,11 +87,11 @@ describe("pilot preflight: refuses before any write", () => {
     expect(pilotPreflight({ ...ca, hasStripeKey: false }, env)).toMatchObject({ ok: false, reason: "stripe-not-configured" });
   });
   it("synthetic USD fixture: refused by default, because only CAD is authorised, and no USD price is approved", () => {
-    const us: PreflightInput = { country: "US", plan: "monthly", billingCountry: "US", billingRegion: "NY", childCount: 1, hasStripeKey: true };
+    const us: PreflightInput = { country: "US", plan: "monthly", billingCountry: "US", billingRegion: "NY", childCount: 0, hasStripeKey: true };
     expect(pilotPreflight(us, env)).toMatchObject({ ok: false, reason: "currency-not-authorised" });
   });
   it("synthetic USD fixture: a test-only currency list is the only way to pass the gate, and the USD price must still be configured", () => {
-    const us: PreflightInput = { country: "US", plan: "monthly", billingCountry: "US", billingRegion: "NY", childCount: 1, hasStripeKey: true };
+    const us: PreflightInput = { country: "US", plan: "monthly", billingCountry: "US", billingRegion: "NY", childCount: 0, hasStripeKey: true };
     const testOnly = { ...env, PILOT_CHECKOUT_CURRENCIES: "CAD,USD" };
     expect(pilotPreflight(us, testOnly)).toMatchObject({ ok: true, priceId: "price_fixture_monthly_usd" });
     expect(pilotPreflight({ ...us, plan: "annual" }, testOnly)).toMatchObject({ ok: false, reason: "price-not-configured" });

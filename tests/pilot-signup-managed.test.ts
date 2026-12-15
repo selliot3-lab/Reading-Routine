@@ -1,7 +1,10 @@
 /**
- * Route-level pilot test: the real signup and placement-verify routes, against a disposable
- * local Postgres, with Stripe replaced by a stub at the getStripe seam. No network call.
+ * Route-level pilot test: the real signup route, against a disposable local Postgres, with
+ * Stripe replaced by a stub at the getStripe seam. No network call.
  * Runs only when PILOT_DATABASE_URL points at localhost and a database named reading_pilot*.
+ *
+ * Owner pilot order: before checkout the server stores only the adult's pending row. Any child
+ * data in the signup body is refused, and no child row is written.
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -62,7 +65,6 @@ const DB_URL = process.env.PILOT_DATABASE_URL ?? "";
 const dbOk = /^postgres(ql)?:\/\/[^@]*@(localhost|127\.0\.0\.1):\d+\/reading_pilot/.test(DB_URL);
 
 let POST: (req: Request) => Promise<Response>;
-let VERIFY: (req: Request) => Promise<Response>;
 let dbModule: typeof import("../src/lib/db");
 let schemaModule: typeof import("../src/lib/db/schema");
 let drizzleEq: typeof import("drizzle-orm").eq;
@@ -82,22 +84,16 @@ beforeAll(async () => {
   process.env.APP_URL = "http://localhost:3000";
   delete process.env.PILOT_CHECKOUT_CURRENCIES;
   ({ POST } = await import("../src/app/api/signup/route"));
-  ({ POST: VERIFY } = await import("../src/app/api/placement/verify/route"));
   dbModule = await import("../src/lib/db");
   schemaModule = await import("../src/lib/db/schema");
   ({ eq: drizzleEq } = await import("drizzle-orm"));
 });
 
-const all = [true, true, true, true, true];
 const post = (fn: (r: Request) => Promise<Response>, body: unknown) =>
   fn(new Request("http://test/api", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
 
-async function placementToken(): Promise<string> {
-  const res = await post(VERIFY, { marks: { 1: all, 6: [false, false] } });
-  return (await res.json()).token as string;
-}
-
-function signup(opts: { email: string; plan?: string; billing?: { country: string; region: string }; token: string; country?: string }) {
+/** Before checkout the body carries only the adult's contact, plan and billing. No child. */
+function signup(opts: { email: string; plan?: string; billing?: { country: string; region: string }; country?: string; children?: unknown[] }) {
   return {
     email: opts.email,
     firstName: "Pat",
@@ -107,20 +103,11 @@ function signup(opts: { email: string; plan?: string; billing?: { country: strin
     country: opts.country ?? "CA",
     plan: opts.plan,
     billing: opts.billing ?? { country: "CA", region: "ON" },
-    children: [
-      {
-        firstName: "Sam (fixture)",
-        age: 6,
-        pronouns: "they",
-        interests: [],
-        favouriteThings: null,
-        specialPeople: [],
-        pets: [],
-        placementToken: opts.token,
-      },
-    ],
+    ...(opts.children ? { children: opts.children } : {}),
   };
 }
+
+const childDraft = { firstName: "Sam (fixture)", age: 6, pronouns: "they", interests: [], favouriteThings: null, specialPeople: [], pets: [], placementToken: "" };
 
 const uniqueEmail = (tag: string) => `pilot-${tag}-${Math.random().toString(36).slice(2, 10)}@example.invalid`;
 
@@ -136,9 +123,9 @@ describe.skipIf(!dbOk)("pilot signup through the real route, Managed Checkout, d
     dbModule.db.query.parents.findFirst({ where: drizzleEq(schemaModule.parents.email, email) });
 
   for (const plan of ["monthly", "annual"] as const) {
-    it(`CA$${plan === "monthly" ? 10 : 100} ${plan}: sends one Managed subscription, 14 days free, and stores no entitlement yet`, async () => {
+    it(`CA$${plan === "monthly" ? 10 : 100} ${plan}: sends one Managed subscription, 14 days free, and stores only the pending adult row`, async () => {
       const email = uniqueEmail(`ca-${plan}`);
-      const res = await post(POST, signup({ email, plan, token: await placementToken() }));
+      const res = await post(POST, signup({ email, plan }));
       expect(res.status).toBe(200);
       expect((await res.json()).redirect).toBe("https://checkout.stripe.test/c/fixture");
 
@@ -151,21 +138,20 @@ describe.skipIf(!dbOk)("pilot signup through the real route, Managed Checkout, d
       for (const forbidden of ["automatic_tax", "adaptive_pricing", "currency", "payment_method_types"]) expect(p).not.toHaveProperty(forbidden);
       expect(p.billing_address_collection).toBe("required");
 
-      // Stripe only hears the parent's email and our parent ID, never the child's details.
+      // Stripe only hears the parent's email and our parent ID.
       expect(stub.customers[0]).toMatchObject({ email });
-      expect(JSON.stringify(stub.customers[0])).not.toMatch(/Sam|fixture \(/);
 
       const row = await parentRow(email);
       expect(row).toMatchObject({ country: "CA", subscriptionStatus: "none", stripeCustomerId: expect.stringMatching(/^cus_/) });
+      // Before checkout there is no child at all: the child profile comes after a verified trial.
       const kids = await dbModule.db.query.children.findMany({ where: drizzleEq(schemaModule.children.parentId, row!.id) });
-      expect(kids).toHaveLength(1);
-      expect(kids[0].level).toBe(1);
+      expect(kids).toHaveLength(0);
     });
   }
 
   it("refuses Quebec before any write", async () => {
     const email = uniqueEmail("qc");
-    const res = await post(POST, signup({ email, plan: "monthly", billing: { country: "CA", region: "QC" }, token: await placementToken() }));
+    const res = await post(POST, signup({ email, plan: "monthly", billing: { country: "CA", region: "QC" } }));
     expect(res.status).toBe(403);
     expect((await res.json()).reason).toBe("quebec-excluded");
     expect(await parentRow(email)).toBeUndefined();
@@ -174,7 +160,7 @@ describe.skipIf(!dbOk)("pilot signup through the real route, Managed Checkout, d
 
   it("refuses a US signup in pilot: USD is not authorised, so no USD checkout, no write", async () => {
     const email = uniqueEmail("us");
-    const res = await post(POST, signup({ email, plan: "monthly", country: "US", billing: { country: "US", region: "NY" }, token: await placementToken() }));
+    const res = await post(POST, signup({ email, plan: "monthly", country: "US", billing: { country: "US", region: "NY" } }));
     expect(res.status).toBe(403);
     expect((await res.json()).reason).toBe("currency-not-authorised");
     expect(await parentRow(email)).toBeUndefined();
@@ -182,16 +168,16 @@ describe.skipIf(!dbOk)("pilot signup through the real route, Managed Checkout, d
 
   it("refuses a billing country that does not match the signup country", async () => {
     const email = uniqueEmail("mismatch");
-    const res = await post(POST, signup({ email, plan: "annual", billing: { country: "US", region: "WA" }, token: await placementToken() }));
+    const res = await post(POST, signup({ email, plan: "annual", billing: { country: "US", region: "WA" } }));
     expect((await res.json()).reason).toBe("billing-country-mismatch");
     expect(await parentRow(email)).toBeUndefined();
   });
 
   it("refuses a signup with no plan, and a plan that is not offered", async () => {
     const e1 = uniqueEmail("noplan");
-    expect((await post(POST, signup({ email: e1, token: await placementToken() }))).status).toBe(400);
+    expect((await post(POST, signup({ email: e1 }))).status).toBe(400);
     const e2 = uniqueEmail("lifetime");
-    expect((await post(POST, signup({ email: e2, plan: "lifetime", token: await placementToken() }))).status).toBe(400);
+    expect((await post(POST, signup({ email: e2, plan: "lifetime" }))).status).toBe(400);
     expect(await parentRow(e1)).toBeUndefined();
     expect(await parentRow(e2)).toBeUndefined();
   });
@@ -199,7 +185,7 @@ describe.skipIf(!dbOk)("pilot signup through the real route, Managed Checkout, d
   it("refuses price drift on Stripe before any write", async () => {
     stub.priceOverride = { id: "price_fixture_monthly_cad", active: true, currency: "cad", unit_amount: 1100, type: "recurring", recurring: { interval: "month", interval_count: 1 }, product: "prod_fixture" };
     const email = uniqueEmail("drift");
-    const res = await post(POST, signup({ email, plan: "monthly", token: await placementToken() }));
+    const res = await post(POST, signup({ email, plan: "monthly" }));
     expect((await res.json()).reason).toBe("price-drift");
     expect(res.status).toBe(403);
     expect(await parentRow(email)).toBeUndefined();
@@ -209,7 +195,7 @@ describe.skipIf(!dbOk)("pilot signup through the real route, Managed Checkout, d
   it("a non-Managed session is refused: no URL is returned, and the parent is not entitled", async () => {
     stub.sessionOverride = { id: "cs_fixture_standard", mode: "subscription", url: "https://checkout.stripe.test/c/standard", currency: "cad", managed_payments: { enabled: false } };
     const email = uniqueEmail("standard");
-    const res = await post(POST, signup({ email, plan: "monthly", token: await placementToken() }));
+    const res = await post(POST, signup({ email, plan: "monthly" }));
     expect(res.status).toBe(500);
     const body = await res.json();
     expect(body.reason).toBe("response-managed-not-enabled");
@@ -221,14 +207,29 @@ describe.skipIf(!dbOk)("pilot signup through the real route, Managed Checkout, d
 
   it("a session with automatic tax or adaptive pricing is refused", async () => {
     stub.sessionOverride = { id: "cs_fixture_tax", mode: "subscription", url: "https://checkout.stripe.test/c/tax", currency: "cad", managed_payments: { enabled: true }, automatic_tax: { enabled: true } };
-    const res = await post(POST, signup({ email: uniqueEmail("tax"), plan: "monthly", token: await placementToken() }));
+    const res = await post(POST, signup({ email: uniqueEmail("tax"), plan: "monthly" }));
     expect((await res.json()).reason).toBe("response-automatic-tax-conflict");
   });
 
-  it("the placement check is still required: a blank check is refused before any write", async () => {
-    const email = uniqueEmail("blank");
-    const res = await post(POST, signup({ email, plan: "monthly", token: "" }));
+  it("refuses any child in the signup body before checkout: no parent, no child, no Stripe call", async () => {
+    const email = uniqueEmail("kids");
+    const res = await post(POST, signup({ email, plan: "monthly", children: [childDraft] }));
     expect(res.status).toBe(400);
+    expect((await res.json()).reason).toBe("children-before-checkout");
     expect(await parentRow(email)).toBeUndefined();
+    expect(stub.customers).toHaveLength(0);
+    expect(stub.sessions).toHaveLength(0);
+  });
+
+  it("cancel and retry: a second attempt without a child reuses the Stripe customer and writes no child", async () => {
+    const email = uniqueEmail("retry");
+    expect((await post(POST, signup({ email, plan: "monthly" }))).status).toBe(200);
+    expect((await post(POST, signup({ email, plan: "annual" }))).status).toBe(200);
+    expect(stub.customers).toHaveLength(1);
+    expect(stub.sessions).toHaveLength(2);
+    const row = await parentRow(email);
+    const kids = await dbModule.db.query.children.findMany({ where: drizzleEq(schemaModule.children.parentId, row!.id) });
+    expect(kids).toHaveLength(0);
+    expect(row?.subscriptionStatus).toBe("none");
   });
 });

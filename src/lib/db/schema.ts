@@ -54,6 +54,8 @@ export const children = pgTable(
     /** Readers seen at the current level, so the library rotates. */
     levelStartedAt: date("level_started_at"),
     placement: jsonb("placement").$type<Record<string, boolean[]>>(),
+    /** Owner pilot: when the account-bound reading check was applied. Nothing is sent before this. */
+    placementVerifiedAt: timestamp("placement_verified_at", { withTimezone: true }),
     /** Graduate mode: the running book */
     chapterBook: jsonb("chapter_book").$type<{ title: string; summary: string; chapter: number } | null>(),
     active: boolean("active").notNull().default(true),

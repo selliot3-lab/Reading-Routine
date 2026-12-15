@@ -9,7 +9,7 @@ export type GateRefusal =
   | BillingRefusal
   | "managed-not-approved"
   | "stripe-not-configured"
-  | "one-child-only"
+  | "children-before-checkout"
   | "plan-required"
   | "plan-not-offered"
   | "currency-not-authorised"
@@ -35,7 +35,8 @@ export type PreflightInput = {
 export function pilotPreflight(input: PreflightInput, env: Record<string, string | undefined>): GateResult {
   if (env.PILOT_MANAGED_SANDBOX_APPROVED !== "1") return { ok: false, status: 403, reason: "managed-not-approved" };
   if (!input.hasStripeKey) return { ok: false, status: 403, reason: "stripe-not-configured" };
-  if (input.childCount !== 1) return { ok: false, status: 403, reason: "one-child-only" };
+  // Before checkout the pilot takes no child details or answers at all. Children come after entitlement.
+  if (input.childCount !== 0) return { ok: false, status: 400, reason: "children-before-checkout" };
 
   const billing = validatePilotBilling({ signupCountry: input.country, billingCountry: input.billingCountry, billingRegion: input.billingRegion });
   if (!billing.ok) return { ok: false, status: 403, reason: billing.reason };

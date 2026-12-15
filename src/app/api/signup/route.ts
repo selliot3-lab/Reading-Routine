@@ -11,7 +11,7 @@ import { sendEmail } from "@/lib/email";
 import { welcomeEmail } from "@/lib/emails";
 import { paidSignupAllowed } from "@/lib/markets";
 import { pilotPreflight } from "@/lib/pilot/signupGate";
-import { buildManagedCheckoutParams, assertOutgoingParams, assertManagedSession, ManagedRefusal } from "@/lib/pilot/managedCheckout";
+import { pilotPreCheckout } from "@/lib/pilot/signupCheckout";
 import { verifyPrice, type Plan, type PriceFacts } from "@/lib/pilot/plans";
 import { STAGING } from "@/lib/siteMode";
 
@@ -50,8 +50,8 @@ const Body = z.object({
         placementToken: z.string().max(800).optional().default(""),
       }),
     )
-    .min(1)
-    .max(6),
+    .max(6)
+    .default([]),
 });
 
 export async function POST(req: Request) {
@@ -88,8 +88,19 @@ export async function POST(req: Request) {
     const check = verifyPrice(price as PriceFacts, gate.plan, gate.productId);
     if (!check.ok) return NextResponse.json({ error: "This signup cannot be started right now.", reason: "price-drift" }, { status: 403 });
     pilot = gate;
+    // Owner pilot: only the adult's pending row and the Managed trial Checkout. No child is written here.
+    const pre = await pilotPreCheckout(
+      { email: b.email, firstName: b.firstName, deliveryTime: b.deliveryTime, timezone: b.timezone, country: b.country, consentAt: new Date() },
+      gate,
+      getStripe(),
+      env.APP_URL,
+    );
+    return NextResponse.json(pre.body, { status: pre.status });
   } else if (!paidSignupAllowed(b.country, env.PAID_SIGNUP_COUNTRIES)) {
     return NextResponse.json({ error: "The Reading Routine is not available in your country yet." }, { status: 403 });
+  }
+  if (b.children.length < 1) {
+    return NextResponse.json({ error: "Add at least one child to continue." }, { status: 400 });
   }
   // Resolve every child's starting level before anything is written. No token, no placement.
   let levels: number[];
@@ -166,20 +177,6 @@ export async function POST(req: Request) {
     parent.stripeCustomerId ?? (await stripe.customers.create({ email, metadata: { parentId: parent.id } })).id;
   if (!parent.stripeCustomerId) {
     await db.update(schema.parents).set({ stripeCustomerId: customerId }).where(eq(schema.parents.id, parent.id));
-  }
-  if (pilot) {
-    // Managed Checkout only. A session that is not Managed, or differs from the plan, is refused and no URL is returned.
-    const params = buildManagedCheckoutParams({ plan: pilot.plan, priceId: pilot.priceId, customerId, parentId: parent.id, appUrl: env.APP_URL });
-    assertOutgoingParams(params as unknown as Record<string, unknown>, pilot.plan);
-    const session = await stripe.checkout.sessions.create(params as unknown as Parameters<typeof stripe.checkout.sessions.create>[0]);
-    try {
-      return NextResponse.json({ redirect: assertManagedSession(session as unknown as Parameters<typeof assertManagedSession>[0], pilot.plan).url });
-    } catch (e) {
-      if (e instanceof ManagedRefusal) {
-        return NextResponse.json({ error: "Checkout could not be started safely. No payment was taken.", reason: e.reason }, { status: 500 });
-      }
-      throw e;
-    }
   }
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",

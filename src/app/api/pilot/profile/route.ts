@@ -1,0 +1,57 @@
+import { NextResponse } from "next/server";
+import { z } from "zod/v4";
+import { eq } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { env } from "@/lib/env";
+import { currentParentId } from "@/lib/auth";
+import { INTERESTS } from "@/lib/content";
+import { entitledParentFor } from "@/lib/pilot/accountGate";
+
+export const runtime = "nodejs";
+
+const KNOWN = new Set(INTERESTS.map((i) => i.id));
+
+/**
+ * Owner pilot: the child profile is created only after a verified trial. Strict: no free text,
+ * no answers, no favourite things, special people or pets. Interests are curated ids only.
+ */
+const Profile = z
+  .object({
+    firstName: z.string().trim().min(1).max(40),
+    age: z.number().int().min(3).max(12),
+    pronouns: z.enum(["she", "he", "they"]),
+    interests: z.array(z.string().max(60)).max(20).default([]),
+  })
+  .strict();
+
+export async function POST(req: Request) {
+  if (!env.PILOT_MODE) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  const parent = await entitledParentFor(await currentParentId());
+  if (!parent) return NextResponse.json({ error: "Start your free trial before adding a child." }, { status: 403 });
+  const parsed = Profile.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Some details are missing or invalid." }, { status: 400 });
+  const b = parsed.data;
+  if (b.interests.some((i) => !KNOWN.has(i))) return NextResponse.json({ error: "Some interests are not recognised." }, { status: 400 });
+  // One child per family during the owner pilot.
+  const existing = await db.query.children.findFirst({ where: eq(schema.children.parentId, parent.id) });
+  if (existing) return NextResponse.json({ error: "This account already has a child profile." }, { status: 409 });
+  const today = new Date().toISOString().slice(0, 10);
+  const [child] = await db
+    .insert(schema.children)
+    .values({
+      parentId: parent.id,
+      firstName: b.firstName,
+      age: b.age,
+      pronouns: b.pronouns,
+      interests: b.interests,
+      favouriteThings: null,
+      specialPeople: [],
+      pets: [],
+      placement: null,
+      level: 1,
+      levelStartedAt: today,
+    })
+    .returning({ id: schema.children.id });
+  // The child is a draft until the reading check is applied. No book or send is produced for it yet.
+  return NextResponse.json({ childId: child.id, status: "draft" });
+}

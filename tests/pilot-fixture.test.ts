@@ -1,9 +1,14 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+
+// No browser session exists in these fixture tests, so every pilot route sees a signed-out visitor.
+vi.mock("@/lib/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth")>()),
+  currentParentId: async () => null,
+}));
 import { CA_FAMILY, FIXTURE_STATES, US_FAMILY } from "../src/lib/pilotFixture";
 import { ENTITLED_STATUSES, isEntitled } from "../src/lib/entitlement";
 import { marketFor, paidSignupAllowed } from "../src/lib/markets";
 import { localDate, localMinutes, parseHHMM } from "../src/lib/time";
-import { levelFromPlacementToken } from "../src/lib/placementToken";
 import type Stripe from "stripe";
 
 // stripe.ts reads env at import, so it is loaded inside beforeAll, after pilot settings are set.
@@ -143,13 +148,13 @@ describe("real routes: refusals happen before any database or Stripe call", () =
   });
 
   it("refuses a US signup in pilot with 403: USD is not an authorised checkout currency", async () => {
-    const res = await post(signupPost, { ...signupBody(US_FAMILY, "US", [child()]), plan: "monthly", billing: { country: "US", region: "NY" } });
+    const res = await post(signupPost, { ...signupBody(US_FAMILY, "US", []), plan: "monthly", billing: { country: "US", region: "NY" } });
     expect(res.status).toBe(403);
     expect((await res.json()).reason).toBe("currency-not-authorised");
   });
 
   it("refuses a CA signup with no plan with 400, before any write (the placement requirement is tested in the route suite)", async () => {
-    const res = await post(signupPost, { ...signupBody(CA_FAMILY, "CA", [child({ firstName: CA_FAMILY.child.firstName, age: CA_FAMILY.child.age })]), billing: { country: "CA", region: "ON" } });
+    const res = await post(signupPost, { ...signupBody(CA_FAMILY, "CA", []), billing: { country: "CA", region: "ON" } });
     expect(res.status).toBe(400);
     expect((await res.json()).reason).toBe("plan-required");
   });
@@ -159,11 +164,16 @@ describe("real routes: refusals happen before any database or Stripe call", () =
     expect(res.status).toBe(400);
   });
 
-  it("the placement check is server-signed: a finished check gives a token that sets the level", async () => {
+  it("refuses any child in the signup body before checkout, with no write", async () => {
+    const res = await post(signupPost, { ...signupBody(CA_FAMILY, "CA", [child()]), plan: "monthly", billing: { country: "CA", region: "ON" } });
+    expect(res.status).toBe(400);
+    expect((await res.json()).reason).toBe("children-before-checkout");
+  });
+
+  it("pilot placement check needs a signed-in, entitled parent and a child draft, so a finished check gives no token here", async () => {
     const res = await post(verifyPost, { marks: { 1: all, 6: [false, false] } });
-    const body = await res.json();
-    expect(body.status).toBe("stopped");
-    expect(levelFromPlacementToken(body.token, SECRET)).toBe(1);
+    expect(res.status).toBe(403);
+    expect((await res.json()).token).toBeUndefined();
   });
 
   it("a blank check gives no token, so no child can be placed without the check", async () => {

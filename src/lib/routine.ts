@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { db, schema } from "./db";
 import type { Child, Parent, Routine, RoutineSparkWord } from "./db/schema";
 import { getLevel, MAX_LEVEL, warmUpFor } from "./curriculum";
@@ -318,6 +318,8 @@ export async function dispatchDue(now = new Date()) {
         eq(schema.children.active, true),
         // Only children in the full reading routine get their own little books.
         eq(schema.children.inReadingProgram, true),
+        // Owner pilot: no book or send until the account-bound reading check has been applied.
+        ...(env.PILOT_MODE ? [isNotNull(schema.children.placementVerifiedAt)] : []),
       ),
     });
     for (const child of kids) {

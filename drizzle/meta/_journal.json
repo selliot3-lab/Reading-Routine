@@ -50,6 +50,13 @@
       "when": 1797376226566,
       "tag": "0006_sticky_jubilee",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797376747376,
+      "tag": "0007_flashy_mister_fear",
+      "breakpoints": true
     }
   ]
 }
