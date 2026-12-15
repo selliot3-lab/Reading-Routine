@@ -10,7 +10,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "The Reading Routine — 15 minutes of reading together, every day",
   description:
-    "A nightly reading routine made for your child, created by a mom and classroom teacher with 20 years of experience and a Master of Education in literacy. They read a book at their level to you, then you read them a bedtime story starring them. Real reading together, not an app. $10/month, 14-day free trial.",
+    "A nightly reading routine made for your child, by Sarah, a public school teacher and a mom. Your child reads a little book at their level to you, then you read them a bedtime story. Real reading together. $10/month, 14-day free trial.",
   metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
 };
 

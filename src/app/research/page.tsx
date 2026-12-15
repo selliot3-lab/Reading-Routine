@@ -120,7 +120,7 @@ const EVIDENCE: { title: string; quote: string; cite: string; why: string; parap
     title: "Less clutter, more learning",
     quote: "People learn more deeply from a multimedia message when extraneous material is excluded rather than included.",
     cite: "Mayer, 2014, p. 280 (the coherence principle)",
-    why: "No points, shops, games or ads to distract from reading. In our founder's review of a popular reading app, children spent much of their time shopping for rewards instead of reading.",
+    why: "No points, shops, games or ads to distract from reading.",
   },
   {
     title: "Little and often beats cramming",

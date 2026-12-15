@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: "Who made The Reading Routine?",
-    a: "A mom and classroom teacher with 20 years of experience and a Master of Education focused on literacy, who built the routine she wished she had for her own kids. The levels, the little books and the Spark Words are all built on the same structured approach used to teach reading in schools, and every book is reviewed by a teacher before it reaches your child.",
+    a: "I'm Sarah, a public school teacher and a mom. I built The Reading Routine because finding the right little book at the right time was hard, even for me, and I wanted it to be easy for every family.",
   },
   {
     q: "What ages is it for?",
@@ -90,8 +90,8 @@ export default function Home() {
             <img src="/brand/approved-logo.png" alt="The Reading Routine logo" width={240} height={153} />
             <h1>The Reading Routine</h1>
             <p className={s.lede}>
-              A bedtime reading routine made for your child. They read a little book to you. You read them a story starring them.
-              Fifteen cozy minutes of real reading together, every day. Not an app: just you, your child and a story.
+              A little book your child reads to you, and a bedtime story you read to them. Each night starts from what your child
+              can already do and takes about fifteen minutes. Print it, or open it on your phone.
             </p>
             <div className={s.cta}>
               <Link href="/start" className="btn">
@@ -105,7 +105,7 @@ export default function Home() {
               Then $10 a month. Cancel anytime.
             </p>
             <p className={s.teacherBadge}>
-              Created by a mom and classroom teacher with 20 years&apos; experience and a Master of Education in literacy
+              Made by Sarah, a public school teacher and a mom
             </p>
           </div>
         </div>
@@ -118,32 +118,32 @@ export default function Home() {
               <div className="kicker">who made this</div>
               <h2 className={s.left}>Built by a teacher and a mom</h2>
               <p>
-                The Reading Routine was created by a classroom teacher with <strong>20 years of experience</strong> and a{" "}
-                <strong>Master of Education focused on literacy</strong>, who is also a mom. After two decades of watching what
-                actually turns children into confident readers, the answer was never a flashy app. It&apos;s a grown-up and a
-                child, side by side, reading a little every day.
+                I&apos;m Sarah, a public school teacher and a mom. I know how much it matters to send a child home with a little
+                book that lets them practise the very thing we&apos;ve been working on in class. I also know how hard it is to find
+                that book. Sets are expensive, the skills don&apos;t always come in the same order I teach them, and there&apos;s only
+                so much time in a school day. I do my best, but what goes home isn&apos;t always bang on.
               </p>
-              <blockquote className={s.note}>
-                <p>
-                  &ldquo;I know I should read with my kids every day. I teach reading for a living! But at the end of a long day,
-                  even I find it hard to fit in. And finding books at just the right level, ones my kids can actually read on
-                  their own, takes time I don&apos;t have.
-                </p>
-                <p>
-                  So I built the thing I wanted: tonight&apos;s reading, already done for me, at exactly the right level, waiting in
-                  my inbox. All I have to do is sit down and read with them.&rdquo;
-                </p>
-                <footer>— Founder of The Reading Routine, teacher and mom</footer>
-              </blockquote>
               <p>
-                It&apos;s the same structured, step-by-step approach used to teach reading in classrooms, made simple enough for any
-                parent to do at bedtime, with no teaching background and no prep.
+                Then I&apos;d get home to my own kids. I knew what to do. Fitting it in was the hard part. Between getting dinner on
+                the table and making lunches for tomorrow, I didn&apos;t want to hunt for a book or wonder if I&apos;d picked the right
+                one. And sometimes a whole week would go by before we got to it.
               </p>
+              <p>
+                I built The Reading Routine to make that part easier. Each day, there&apos;s a little book or phonics activity matched
+                to the skills your child is ready to practise, a quick tip on what to say if they get stuck, and a story for you to
+                read to them. You can make that story about your child and something they love. Print it if you like having a real
+                little book in their hands. If there&apos;s no time to print, pull it up on your phone.
+              </p>
+              <p>
+                I want kids to get little wins often enough that they&apos;re willing to try again tomorrow. And I want them to have
+                the good part of reading, too: snuggling up with you and hearing what happens next.
+              </p>
+              <p className="small muted">&mdash; Sarah, teacher and mom</p>
               <ul className={s.teacherList}>
-                <li>Every level follows a proven structured phonics sequence, in the order children actually learn to read.</li>
-                <li>Every little book uses only the sounds your child has been taught, so they read it, not guess it.</li>
-                <li>Every Spark Word is chosen and explained the way a teacher would introduce it in class.</li>
-                <li>Every book in the library is reviewed by a teacher before it reaches your child.</li>
+                <li>Start from what your child can already do. A short reading check finds their level.</li>
+                <li>Each day: a little book or phonics activity, a quick tip for when they get stuck, and a story for you to read.</li>
+                <li>Make the story about your child and something they love, if you like.</li>
+                <li>Print it for a real little book in their hands, or pull it up on your phone.</li>
               </ul>
             </div>
             <div className={s.creds}>
@@ -338,8 +338,8 @@ export default function Home() {
         <div className="container">
           <h2>40 levels, then chapter books</h2>
           <p className={s.sectionLede}>
-            Designed by a literacy specialist. Every level follows a proven, structured phonics sequence, so each little book
-            only uses sounds your child has been taught.
+            Each level builds on the one before, in the order children learn to read. Every little book only uses sounds your
+            child has already been taught.
           </p>
           <div className={s.levels}>
             <div>
