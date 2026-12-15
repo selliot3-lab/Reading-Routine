@@ -1,42 +1,43 @@
 "use client";
 
-import { useState } from "react";
-
-type Checkpoint = { level: number; words: string[] };
+import { useEffect, useState } from "react";
+import { checkState, type Marks } from "@/lib/parentCheck";
 
 /**
- * Parent-led placement check. The child reads each word aloud; the parent taps
- * whether they got it. It stops after two misses in a row, or when a group of
- * five has fewer than four right. The child starts at the last group they passed.
- * (The server re-checks the result with the same rule.)
+ * Parent-led reading check, placed in onboarding BEFORE any level is shown or saved.
+ * The child reads each word aloud; the parent taps Got it or Not yet. The rule (from the
+ * shared parent-check logic) ends the check after two misses. The marks are sent to the
+ * server, which returns a signed completion. Only that completion sets a level.
  */
+type Result = { token: string; level: number; reason: string };
+
 export function PlacementTest(props: {
   childName: string;
-  checkpoints: Checkpoint[];
   done: number | null;
-  onDone: (results: Record<number, boolean[]>, level: number) => void;
+  doneReason?: string | null;
+  onDone: (result: Result) => void;
   onRedo: () => void;
   onNext: () => void;
   onAddSibling: () => void;
   onBack: () => void;
 }) {
   const [started, setStarted] = useState(false);
-  const [cp, setCp] = useState(0);
-  const [results, setResults] = useState<Record<number, boolean[]>>({});
+  const [marks, setMarks] = useState<Marks>({});
+  const [note, setNote] = useState<string | null>(null);
+  const [help, setHelp] = useState(false);
   const name = props.childName || "your child";
 
   if (props.done) {
     return (
       <div style={{ textAlign: "center" }}>
         <h1 className="script" style={{ fontSize: 44 }}>
-          Great reading!
+          Thank you for checking together
         </h1>
         <p style={{ fontSize: 20 }}>
-          {name} will start at <strong>Level {props.done}</strong>.
+          {name} will start at <strong>Level {props.done}</strong>, for a teacher to confirm.
         </p>
-        <p className="muted">
-          The first week works as a check too: if it feels too easy or too hard, tap that after reading and we&apos;ll adjust.
-        </p>
+        {props.doneReason && <p style={{ fontSize: 18, textAlign: "left" }}>{props.doneReason}</p>}
+        <p className="muted">If it feels too easy or too hard, you can tap that after reading and we&apos;ll adjust.</p>
         <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 24 }}>
           <button className="btn" onClick={props.onNext}>
             Next: delivery time
@@ -47,13 +48,12 @@ export function PlacementTest(props: {
           <button
             className="btn btn-ghost"
             onClick={() => {
-              setResults({});
-              setCp(0);
+              setMarks({});
               setStarted(false);
               props.onRedo();
             }}
           >
-            Redo the check
+            Check again
           </button>
         </div>
       </div>
@@ -66,17 +66,20 @@ export function PlacementTest(props: {
         <h1 className="script" style={{ fontSize: 40, textAlign: "center" }}>
           A quick reading check
         </h1>
-        <p>This takes about 5 minutes and tells us where {name} should start.</p>
+        <p>This takes about 5 minutes and suggests where {name} could start. A teacher confirms it.</p>
         <ol>
           <li>Sit side by side so {name} can see the screen.</li>
           <li>We&apos;ll show one word at a time. Ask {name} to read it out loud.</li>
           <li>
-            Tap <strong>Got it</strong> if they read it correctly within a few seconds, or <strong>Not yet</strong> if not.
-            Please don&apos;t help or give hints.
+            Tap <strong>Got it</strong> if they read it correctly, or <strong>Not yet</strong> if not. Please don&apos;t help or give hints.
           </li>
-          <li>Words get harder as you go. It stops on its own when it&apos;s found the right level.</li>
+          <li>It stops on its own when it has found the right level. You can also stop for today.</li>
         </ol>
-        <p className="muted small">If {name} doesn&apos;t know their letter sounds yet, tap Not yet twice and they&apos;ll start at Level 1.</p>
+        {note && (
+          <p role="status" className="muted small">
+            {note}
+          </p>
+        )}
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 20 }}>
           <button className="btn btn-ghost" onClick={props.onBack}>
             Back
@@ -89,29 +92,20 @@ export function PlacementTest(props: {
     );
   }
 
-  const current = props.checkpoints[cp];
-  const marks = results[current.level] ?? [];
-  const word = current.words[marks.length];
-  const shown = Object.values(results).flat().length + 1;
-
-  function mark(ok: boolean) {
-    const next = { ...results, [current.level]: [...marks, ok] };
-    setResults(next);
-    const these = next[current.level];
-    const flat = props.checkpoints.flatMap((c) => next[c.level] ?? []);
-    const twoMissesInARow = flat.length >= 2 && !flat[flat.length - 1] && !flat[flat.length - 2];
-    const groupDone = these.length === current.words.length;
-    const groupFailed = groupDone && these.filter(Boolean).length < 4;
-    if (twoMissesInARow || groupFailed) return finish(next, cp - 1);
-    if (groupDone) {
-      if (cp === props.checkpoints.length - 1) return finish(next, cp);
-      setCp(cp + 1);
-    }
+  const state = checkState(marks);
+  if (state.kind !== "next") {
+    // The rule has ended the check. Ask the server for the signed completion.
+    return <Verifying marks={marks} onDone={props.onDone} onError={(m) => setNote(m)} />;
   }
 
-  function finish(r: Record<number, boolean[]>, passedIndex: number) {
-    const level = passedIndex >= 0 ? props.checkpoints[passedIndex].level : props.checkpoints[0].level;
-    props.onDone(r, level);
+  const cur = state.level;
+  const words = state.words;
+  const these = marks[cur] ?? [];
+  const word = words[these.length];
+  const shown = Object.values(marks).flat().length + 1;
+
+  function mark(ok: boolean) {
+    setMarks({ ...marks, [cur]: [...these, ok] });
   }
 
   return (
@@ -140,6 +134,73 @@ export function PlacementTest(props: {
           Got it
         </button>
       </div>
+      {help && (
+        <p role="note" className="muted small" style={{ marginTop: 16 }}>
+          Say the word together, sound by sound, then ask {name} to try alone. If they are stuck, read it for them and tap Not yet. Stopping early is fine.
+        </p>
+      )}
+      <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 24 }}>
+        <button className="btn btn-ghost" onClick={() => setHelp((h) => !h)} aria-expanded={help}>
+          I need help with this
+        </button>
+        <button
+          className="btn btn-ghost"
+          disabled={these.length === 0}
+          onClick={() => setMarks({ ...marks, [cur]: these.slice(0, -1) })}
+        >
+          Undo last answer
+        </button>
+        <button
+          className="btn btn-ghost"
+          onClick={() => {
+            setMarks({});
+            setStarted(false);
+            setNote("Stopped for today. Nothing has been saved. Finish the check before the routine starts.");
+          }}
+        >
+          Stop for today
+        </button>
+      </div>
     </div>
   );
+}
+
+function Verifying(props: { marks: Marks; onDone: (r: Result) => void; onError: (m: string) => void }) {
+  const [attempt, setAttempt] = useState(0);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setFailure(null);
+    fetch("/api/placement/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ marks: props.marks }) })
+      .then((r) => r.json())
+      .then((d: { status?: string; token?: string; suggestedLevel?: number; reason?: string; error?: string }) => {
+        if (cancelled) return;
+        if (d.status === "incomplete" || !d.token || !d.suggestedLevel) {
+          props.onError(d.reason ?? d.error ?? "The check is not finished yet. Nothing has been placed.");
+          return;
+        }
+        props.onDone({ token: d.token, level: d.suggestedLevel, reason: d.reason ?? "" });
+      })
+      .catch(() => {
+        if (!cancelled) setFailure("We could not save the check just now. Nothing has been placed.");
+      });
+    return () => {
+      cancelled = true;
+    };
+    // The marks are fixed once the rule has ended the check; `attempt` re-runs it on retry.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt]);
+
+  if (failure) {
+    return (
+      <div role="alert" style={{ textAlign: "center" }}>
+        <p>{failure}</p>
+        <button className="btn" onClick={() => setAttempt((a) => a + 1)}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  return <p role="status">Checking the answers…</p>;
 }

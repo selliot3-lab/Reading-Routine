@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { PlacementTest } from "./PlacementTest";
 
 type Interest = { id: string; label: string };
-type Checkpoint = { level: number; words: string[] };
 type Person = { name: string; relation: string };
 type Pet = { name: string; kind: string };
 export type ChildDraft = {
@@ -16,7 +15,8 @@ export type ChildDraft = {
   favouriteThings: string;
   specialPeople: Person[];
   pets: Pet[];
-  placement: Record<number, boolean[]> | null;
+  placementToken: string | null;
+  placementReason: string | null;
   level: number | null;
 };
 
@@ -28,13 +28,14 @@ const emptyChild = (): ChildDraft => ({
   favouriteThings: "",
   specialPeople: [{ name: "", relation: "" }],
   pets: [],
-  placement: null,
+  placementToken: null,
+  placementReason: null,
   level: null,
 });
 
 type Step = "parent" | "child" | "placement" | "time" | "review";
 
-export function Onboarding(props: { interests: Interest[]; checkpoints: Checkpoint[]; timezones: { id: string; label: string }[] }) {
+export function Onboarding(props: { interests: Interest[]; timezones: { id: string; label: string }[] }) {
   const [step, setStep] = useState<Step>("parent");
   const [email, setEmail] = useState("");
   const [parentName, setParentName] = useState("");
@@ -75,6 +76,11 @@ export function Onboarding(props: { interests: Interest[]; checkpoints: Checkpoi
 
   async function submit() {
     if (!consent) return setError("Please agree to the privacy terms to continue.");
+    const unchecked = kids.find((k) => !k.placementToken);
+    if (unchecked) {
+      setActive(kids.indexOf(unchecked));
+      return setError(`Finish the reading check for ${unchecked.firstName.trim() || "your child"} before continuing.`);
+    }
     setBusy(true);
     setError(null);
     try {
@@ -96,7 +102,7 @@ export function Onboarding(props: { interests: Interest[]; checkpoints: Checkpoi
             favouriteThings: k.favouriteThings.trim() || null,
             specialPeople: k.specialPeople.filter((p) => p.name.trim()),
             pets: k.pets.filter((p) => p.name.trim()),
-            placement: k.placement ?? {},
+            placementToken: k.placementToken ?? "",
           })),
         }),
       });
@@ -275,10 +281,10 @@ export function Onboarding(props: { interests: Interest[]; checkpoints: Checkpoi
         <PlacementTest
           key={active}
           childName={child.firstName}
-          checkpoints={props.checkpoints}
           done={child.level}
-          onDone={(placement, level) => update({ placement, level })}
-          onRedo={() => update({ placement: null, level: null })}
+          doneReason={child.placementReason}
+          onDone={(r) => update({ placementToken: r.token, level: r.level, placementReason: r.reason })}
+          onRedo={() => update({ placementToken: null, level: null, placementReason: null })}
           onNext={() => go("time")}
           onAddSibling={() => {
             setKids((ks) => [...ks, emptyChild()]);

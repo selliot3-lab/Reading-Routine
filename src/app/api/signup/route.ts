@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod/v4";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { placeFromResults } from "@/lib/curriculum";
+import { levelFromPlacementToken, PlacementRequired } from "@/lib/placementToken";
 import { INTERESTS } from "@/lib/content";
 import { env, isStripeConfigured } from "@/lib/env";
 import { getStripe, subscriptionItems } from "@/lib/stripe";
@@ -39,7 +39,8 @@ const Body = z.object({
         favouriteThings: short(400).nullable(),
         specialPeople: z.array(z.object({ name: short(40), relation: short(40) })).max(10),
         pets: z.array(z.object({ name: short(40), kind: short(40) })).max(10),
-        placement: z.record(z.string(), z.array(z.boolean()).max(10)),
+        /** Signed completion from POST /api/placement/verify. The only way a starting level is set. */
+        placementToken: z.string().max(800).optional().default(""),
       }),
     )
     .min(1)
@@ -57,6 +58,16 @@ export async function POST(req: Request) {
   // Fail closed: nothing is created, and no payment or trial starts, unless the country is cleared.
   if (!paidSignupAllowed(b.country, env.PAID_SIGNUP_COUNTRIES)) {
     return NextResponse.json({ error: "The Reading Routine is not available in your country yet." }, { status: 403 });
+  }
+  // Resolve every child's starting level before anything is written. No token, no placement.
+  let levels: number[];
+  try {
+    levels = b.children.map((c) => levelFromPlacementToken(c.placementToken, env.SESSION_SECRET));
+  } catch (e) {
+    if (e instanceof PlacementRequired) {
+      return NextResponse.json({ error: "Finish the reading check for each child before continuing." }, { status: 400 });
+    }
+    throw e;
   }
   const email = b.email.toLowerCase();
   const knownInterests = new Set(INTERESTS.map((i) => i.id));
@@ -86,8 +97,7 @@ export async function POST(req: Request) {
   const kids = await db
     .insert(schema.children)
     .values(
-      b.children.map((c) => {
-        const placement = Object.fromEntries(Object.entries(c.placement).map(([k, v]) => [Number(k), v]));
+      b.children.map((c, i) => {
         return {
           parentId: parent.id,
           firstName: c.firstName,
@@ -97,8 +107,9 @@ export async function POST(req: Request) {
           favouriteThings: c.favouriteThings,
           specialPeople: c.specialPeople.filter((p) => p.name),
           pets: c.pets.filter((p) => p.name),
-          placement: c.placement,
-          level: placeFromResults(placement),
+          // Raw answers are never stored. Only the verified starting level is kept.
+          placement: null,
+          level: levels[i],
           levelStartedAt: today,
         };
       }),
