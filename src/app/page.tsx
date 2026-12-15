@@ -88,7 +88,10 @@ export default function Home() {
             <img src="/brand/approved-logo.png" alt="The Reading Routine logo" width={240} height={153} />
             <h1>The Reading Routine</h1>
             <p className={s.lede}>
-              A little book your child reads to you, and a bedtime story you read to them. Each night follows a short reading check you do together, and takes about fifteen minutes. Print it, or open it on your phone.
+              Two parts, one simple routine: your child practises the reading skills they’re learning, then you share a story that helps them fall in love with books.
+            </p>
+            <p className="small muted" style={{ marginTop: 10 }}>
+              Print it, or open it on your phone. About fifteen minutes.
             </p>
             <div className={s.cta}>
               {!STAGING && (
@@ -212,19 +215,14 @@ export default function Home() {
           <h2>Why these two turns?</h2>
           <p>
             I’ve spent over 20 years teaching children to read and have a master’s in literacy. Then I had kids of my own and
-            realised how hard it is to find the right thing to practise and fit it into a busy night. So I built The Reading Routine
-            around two parts:
+            realised how hard it is to find the right thing to practise and fit it into a busy night.
           </p>
           <p>
-            <strong>First, they read to you.</strong> A little book or activity matches the skill your child is learning, with a quick
-            tip on what to say if they get stuck.
+            So I set out to build what I’d want as a teacher and a mum: a simple, two-part routine based on what I know works. First,
+            your child reads a little book that lets them practise the skills they’re learning. Then you read them a story they’ll
+            love, with new words they’re not ready to read on their own and a chance to snuggle up and enjoy a book together. Both are
+            ready for you each night. No searching for the right book.
           </p>
-          <p>
-            <strong>Then, you read to them.</strong> Snuggle up with a story they’ll want to hear. They’ll meet words they can’t sound
-            out yet and get to enjoy reading with you. I want that to be what brings them back tomorrow, even when the practice gets
-            hard.
-          </p>
-          <p>Both turns are ready for you. No hunting for the right book.</p>
           <p className="small muted">About 15 minutes, on paper or on your phone.</p>
           <p className="small">
             <Link href="/research#why-two-turns">What the research says, and what it doesn’t prove</Link>
