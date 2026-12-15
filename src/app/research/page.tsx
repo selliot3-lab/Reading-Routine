@@ -28,7 +28,7 @@ const COVERAGE = [
   },
   {
     part: "Vocabulary",
-    how: "Three Spark Words a night: a friendly definition, a picture, an activity, then repeated use in a story made for your child.",
+    how: "Two oral vocabulary words a night: a friendly definition and a talk prompt, then repeated use in the grown-up story.",
   },
   {
     part: "Reading comprehension",
@@ -185,7 +185,7 @@ export default function Research() {
       <section className={s.section}>
         <div className="container">
           <h2>Every part of the map, every night</h2>
-          <p className={s.lede}>Most programs focus on one or two of these. The Reading Routine touches all eight in 15 minutes.</p>
+          <p className={s.lede}>Most programs focus on one or two of these. The Reading Routine is designed to touch all eight in about 15 minutes.</p>
           <div className={s.coverage}>
             {COVERAGE.map((c) => (
               <div key={c.part}>

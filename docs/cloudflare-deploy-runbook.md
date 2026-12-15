@@ -59,3 +59,10 @@ Database-backed routes (`/r/…`, `/b/…`, `/f/…`, and `/account` sign-in flo
 
 ## Reporting
 Record the commit, build output, Wrangler output, and the HTTP status for each verify check. Do not record token values.
+
+## Storage sizing for the private pilot (Supabase)
+
+- The 457 original printable PDFs total 181.3 MB; the largest single file is 2.16 MB.
+- That total fits the Supabase free-tier storage limit for a pilot, before any derivatives are added. This is subject to verifying the plan and account; confirm the current limit in the Supabase dashboard before uploading.
+- The PDFs stay private: a non-public bucket, no public paths, and nothing committed to Git.
+- Next step remains a single private book and one staged outbox message, not the full collection.

@@ -200,7 +200,7 @@ export function welcomeEmail(opts: { childNames: string[]; deliveryTime: string;
     subject: `Welcome to The Reading Routine`,
     html: layout(
       `<p>Welcome! ${kids}'s first routine arrives today at ${esc(opts.deliveryTime)}, and every day after that.</p>
-<p><strong>How it works:</strong> your child reads a short book to you, you meet three Spark Words together, then you read a bedtime story made just for them. About 15 minutes, start to finish.</p>
+<p><strong>How it works:</strong> your child reads a short book to you, you read two words and a talk prompt together, then you read a separate story aloud, with a short tip for the grown-up. About 15 minutes, start to finish.</p>
 <p>Everything in The Reading Routine was designed by Sarah, a BC public school teacher and mom with over 20 years in the classroom and a Master of Education in Literacy, so you can relax and simply enjoy reading together. No teaching background needed.</p>
 ${opts.trialEnds ? `<p>Your free trial runs until ${esc(opts.trialEnds.toLocaleDateString("en-CA", { month: "long", day: "numeric" }))}.</p>` : ""}
 <p style="text-align:center;margin:22px 0">${button(opts.accountLink, "Your account")}</p>`,

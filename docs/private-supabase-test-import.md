@@ -29,3 +29,8 @@ Status: outline only. No Supabase project, bucket, key or upload exists. Do not 
 
 ## Reporting
 Record the manifest SHA-256, the HTTP status of each row above, and the outbox file name. Do not record keys, signed URLs or the PDF.
+
+## Sizing check
+
+- Original printable PDFs: 457 files, 181.3 MB total, largest 2.16 MB.
+- Fits the Supabase free-tier storage limit for a pilot before derivatives. Verify the plan and account first; do not assume the limit.

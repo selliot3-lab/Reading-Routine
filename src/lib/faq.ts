@@ -10,8 +10,8 @@ export const FAQ: FaqItem[] = [
     question: "What arrives each night?",
     status: "live",
     answer: [
-      "Each evening, at the time you chose, an email arrives with one printable book for your child, plus a short routine: a sound or spelling practice, and a read-aloud for you.",
-      "The book comes as a PDF download link that works for 14 days. A phone or tablet version of the same routine is linked from the email too.",
+      "Each evening, at the time you chose, an email arrives with a practice book or phonics activity for your child, two oral vocabulary words with one talk prompt, a separate story for you to read aloud, and a brief tip for the grown-up.",
+      "Print the practice book if you like. Not every printable folds into a little book, so some print as a single page. A phone or tablet version of the same book is linked from the email too.",
     ],
   },
   {
@@ -97,8 +97,8 @@ export const FAQ: FaqItem[] = [
     question: "What happens to my child's nickname and interests?",
     status: "live",
     answer: [
-      "We keep your child's first name and interests only to make the routine for them. We do not use them for advertising, and we do not share them with anyone else. If a nickname for stories is added later, it will be handled the same way.",
-      "You can change your child's interests, favourite things and special people or pets in your account at any time. To remove your child or delete all of their information, email hello@thereadingroutine.ca. See the Privacy page for how long we keep information.",
+      "We keep the details you give us only to make the routine for your child. We do not use them for advertising, and we do not share them with anyone else. If a nickname for stories is added later, it will be handled the same way.",
+      "Personal details are used only once personalised stories are turned on for your family. You can change them in your account at any time. To remove your child or delete all of their information, email hello@thereadingroutine.ca. See the Privacy page for how long we keep information.",
     ],
   },
 ];

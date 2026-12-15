@@ -46,15 +46,15 @@ const faqs = [
   },
   {
     q: "What ages is it for?",
-    a: "Children who are learning to read, usually around ages 4 to 8. Levels are set by what your child can do, not by age or grade: a short placement check at sign-up finds where to start.",
+    a: "Children who are learning to read, usually around ages 4 to 8. Levels are not set by age or grade. A short parent-guided reading check, done together, suggests a starting point, and a teacher confirms it before any book is chosen.",
   },
   {
     q: "How does the little book work? Do I have to print it?",
-    a: "Print one page, fold it, make one snip, and it becomes an 8-page little book with a cover, pictures and a page to sign: no stapler or tape. Your part (Spark Words and the bedtime story) is one more sheet. Not near a printer? Every email also has a phone and tablet version with the same little book, one page at a time.",
+    a: "Some books print as a folding little book: print one page, fold it, make one snip, and it becomes an 8-page little book, with no stapler or tape. Others print as a single page, and not every printable folds. Not near a printer? Every book also has a phone and tablet version.",
   },
   {
     q: "How long does it take?",
-    a: "About 15 minutes: around 5 minutes for your child to read to you, 2 for the Spark Words and 8 for the bedtime story.",
+    a: "About 15 minutes: a few minutes for your child's practice, a minute or two for the two words and the talk prompt, and about 8 minutes for the grown-up story and the tip.",
   },
   {
     stagingHide: true,
@@ -88,8 +88,7 @@ export default function Home() {
             <img src="/brand/approved-logo.png" alt="The Reading Routine logo" width={240} height={153} />
             <h1>The Reading Routine</h1>
             <p className={s.lede}>
-              A little book your child reads to you, and a bedtime story you read to them. Each night starts from what your child
-              can already do and takes about fifteen minutes. Print it, or open it on your phone.
+              A little book your child reads to you, and a bedtime story you read to them. Each night follows a short reading check you do together, and takes about fifteen minutes. Print it, or open it on your phone.
             </p>
             <div className={s.cta}>
               {!STAGING && (
@@ -164,8 +163,7 @@ export default function Home() {
             <p className="small muted">Tracey &amp; Morrow, Lenses on Reading, 2017</p>
             <p>
               Learning to read is eight skills that build on each other: oral language, sounds, decoding, fluency, vocabulary,
-              word parts, writing and comprehension. Most programs focus on one or two. The Reading Routine touches all eight,
-              every night, in 15 minutes.
+              word parts, writing and comprehension. Most programs focus on one or two. The Reading Routine is designed to touch all eight, every night, in about 15 minutes.
             </p>
             <div className={s.skills}>
               {["Oral language", "Phonological awareness", "Decoding", "Fluency", "Vocabulary", "Morphology", "Writing", "Comprehension"].map(
@@ -188,19 +186,19 @@ export default function Home() {
           <ol className={`${s.steps} grid-2`}>
             <li>
               <h3>Tell us about your child</h3>
-              <p>Their name, age and what they love: dinosaurs, hockey, fairies, bugs. Add the special people and pets who might star in their stories.</p>
+              <p>A few details to set up the routine, and a few things they love: dinosaurs, hockey, fairies, bugs.</p>
             </li>
             <li>
               <h3>A 5-minute reading check</h3>
-              <p>Your child reads a few words aloud while you tap. We start them at the right level, from first letter sounds to advanced patterns.</p>
+              <p>Together, you do a short reading check. Your child reads words aloud while you tap. It suggests a starting point, and a teacher confirms it before any book is chosen.</p>
             </li>
             <li>
               <h3>Pick your time</h3>
-              <p>Choose when the email arrives, like just before dinner. Print one page and fold it into your child&apos;s little book, or open it on a phone or tablet.</p>
+              <p>Choose when the email arrives, like just before dinner. Print the book if you like, or open it on a phone or tablet. Not every printable folds into a little book.</p>
             </li>
             <li>
               <h3>Read, clap, and tell us how it went</h3>
-              <p>One tap after reading (too hard, just right or too easy) keeps your child at the right level. No tests, no scores.</p>
+              <p>One tap after reading (too hard, just right or too easy) helps keep the level right. It is not a test score.</p>
             </li>
           </ol>
         </div>
@@ -209,18 +207,18 @@ export default function Home() {
       <section className={s.section}>
         <div className="container">
           <h2>Tonight&apos;s routine</h2>
-          <p className={s.sectionLede}>Three parts, about fifteen minutes, start to finish.</p>
+          <p className={s.sectionLede}>A practice book, two words, a story to read aloud and a tip. About fifteen minutes, start to finish.</p>
           <div className={s.tonight}>
             <div>
               <div className={s.mins}>5 MIN</div>
               <h3>They read to you</h3>
-              <p>A little picture book (one page, folded) written only with the sounds your child has learned so far, so they can really read it.</p>
+              <p>One new practice book or phonics activity, written only with the sounds your child has learned so far, so they can really read it.</p>
               <div className={s.readerSample}>The pup dug in the mud.</div>
             </div>
             <div>
               <div className={s.mins}>2 MIN</div>
-              <h3>Spark Words</h3>
-              <p>Meet three new words with a picture, a simple meaning and a little activity. Then the challenge: clap whenever you hear one in the story.</p>
+              <h3>Two words</h3>
+              <p>Two oral vocabulary words, each with a simple meaning, and one talk prompt to ask together.</p>
               <div className={s.sparkSample}>
                 <strong>enormous</strong>
                 Very, very big.
@@ -229,7 +227,7 @@ export default function Home() {
             <div>
               <div className={s.mins}>8 MIN</div>
               <h3>You read to them</h3>
-              <p>{STAGING ? "A bedtime story for you to read aloud, with fun in the middle and calm at the end. Starring your child is coming later." : "A brand-new bedtime story starring your child, their friends, family and pets. Fun in the middle, calm at the end, ready for sleep."}</p>
+              <p>A separate story for you to read aloud, with fun in the middle and calm at the end. A brief tip for the grown-up comes with it.</p>
             </div>
           </div>
         </div>
@@ -283,7 +281,7 @@ export default function Home() {
               Biscuit sniffed it and sneezed. It was <u>enormous</u>, bigger than the whole picnic blanket.
             </p>
             <p className="small muted" style={{ margin: 0 }}>
-              {STAGING ? "Coming later: every story stars your child and " : "Every story stars your child, "}uses tonight&apos;s three Spark Words at least three times each, and winds down gently for
+              A grown-up story for tonight, with two words woven in and a talk prompt to finish, that winds down gently for
               sleep.
             </p>
           </div>
