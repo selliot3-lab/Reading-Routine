@@ -87,7 +87,7 @@ export default function Home() {
           <div className={`card ${s.heroCard}`}>
             <div className="kicker">15 mins / day</div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/clock-360.png" alt="A vintage alarm clock standing on an open book" width={120} height={133} />
+            <img src="/brand/approved-logo.png" alt="The Reading Routine logo: a clock standing on an open book" width={240} height={153} />
             <h1>The Reading Routine</h1>
             <p className={s.lede}>
               A bedtime reading routine made for your child. They read a little book to you. You read them a story starring them.

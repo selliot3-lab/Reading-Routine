@@ -5,14 +5,14 @@ import { formatLongDate } from "./time";
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 function layout(body: string, preheader = "") {
-  const logo = `${env.APP_URL.replace(/\/$/, "")}/brand/clock-180.png`;
+  const logo = `${env.APP_URL.replace(/\/$/, "")}/brand/approved-logo.png`;
   return `<!doctype html><html><body style="margin:0;background:#F6F3EC;font-family:'DM Sans',Helvetica,Arial,sans-serif;color:#161616">
 <span style="display:none;max-height:0;overflow:hidden">${esc(preheader)}</span>
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#F6F3EC"><tr><td align="center" style="padding:28px 16px">
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:520px;background:#F6F3EC;border:1.5px solid #161616">
 <tr><td align="center" style="padding:24px 24px 4px">
 <div style="font-size:11px;letter-spacing:4px;text-transform:lowercase">15 mins / day</div>
-<img src="${logo}" width="64" alt="" style="display:block;margin:12px auto 4px">
+<img src="${logo}" width="180" alt="The Reading Routine" style="display:block;margin:12px auto 4px">
 <div style="font-family:'Grand Hotel',Georgia,cursive;font-size:30px;transform:rotate(-4deg)">The Reading Routine</div>
 </td></tr>
 <tr><td style="padding:12px 28px 28px;font-size:15px;line-height:1.55">${body}</td></tr>

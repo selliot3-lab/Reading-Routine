@@ -7,7 +7,7 @@ export default function Welcome() {
         <div className="card" style={{ textAlign: "center" }}>
           <div className="kicker">15 mins / day</div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/clock-180.png" alt="" width={90} height={100} style={{ marginTop: 12 }} />
+          <img src="/brand/approved-logo.png" alt="" width={180} height={115} style={{ marginTop: 12 }} />
           <h1 className="script" style={{ fontSize: 48 }}>
             You&apos;re all set!
           </h1>
