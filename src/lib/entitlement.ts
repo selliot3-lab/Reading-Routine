@@ -10,3 +10,14 @@ export type SubscriptionFixtureStatus = "none" | "trialing" | "active" | "past_d
 export function isEntitled(subscriptionStatus: string, paused: boolean): boolean {
   return !paused && (ENTITLED_STATUSES as readonly string[]).includes(subscriptionStatus);
 }
+
+/**
+ * Owner pilot only. past_due stays entitled while Stripe retries a failed renewal; the
+ * subscription becomes unpaid or canceled (no entitlement) when Stripe gives up. Used only
+ * when PILOT_MODE=1. Production keeps ENTITLED_STATUSES.
+ */
+export const PILOT_ENTITLED_STATUSES = ["trialing", "active", "past_due"] as const;
+
+export function pilotEntitledStatuses(pilotMode: boolean): readonly string[] {
+  return pilotMode ? PILOT_ENTITLED_STATUSES : ENTITLED_STATUSES;
+}

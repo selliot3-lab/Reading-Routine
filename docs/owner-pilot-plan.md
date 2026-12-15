@@ -133,3 +133,22 @@ Tests:
 - `tests/pilot-signup-managed.test.ts` (route, needs `PILOT_DATABASE_URL` on localhost, database named `reading_pilot*`): the real signup and verify routes against the disposable database, Stripe stubbed at the `getStripe` seam. Both CA plans succeed and store no entitlement. Quebec, USD, mismatch, missing plan, price drift, non-Managed session, tax conflict and blank check are all refused with no parent row, except that a non-Managed session leaves a parent in status `none`, which is not entitled.
 
 Not yet done: the webhook confirmation path (billing check on `checkout.session.completed`, trial conversion at day 14, cancel-before-charge, duplicate-event protection, renewal failure handling) and a real Managed sandbox check. Those are the next task.
+
+## Webhook confirmation and dispatch slice (route level, test mode)
+
+Implemented in `src/lib/pilot/webhookPilot.ts`, used by the webhook route only when `PILOT_MODE=1`. Production keeps its own handler.
+
+- Every event ID is claimed once in `pilot_processed_events`. A replay returns `duplicate` and does nothing. A failed run releases its claim so Stripe's retry can apply it.
+- `checkout.session.completed` is confirmed from Stripe's own session record. It must be subscription mode, Managed, not live, complete, for the same customer, with billing that matches the signup country and is not Quebec. The Price must match the approved plan. Only then is a row written to `pilot_subscription_checks`.
+- Subscription and invoice events re-read the subscription from Stripe. They entitle only when a verified check exists, the customer and parent match, the Price is unchanged and approved, and the subscription is not live. Anything else is held and set to `none`.
+- An event older than one already applied for the same subscription is skipped.
+- Entitlement in pilot mode: `trialing`, `active` and `past_due`. `past_due` covers Stripe's retry window. `unpaid` and `canceled` remove entitlement. Production is unchanged.
+- The welcome email is sent once, on the first verified move from `none` to `trialing` or `active`.
+- `charge.refunded` is recorded and does not change entitlement. Refund handling needs owner review.
+- Migration `0006` adds the two tables. It is additive only.
+
+Tests: `tests/pilot-subscription-rules.test.ts` (pure rules) and `tests/pilot-webhook.test.ts` (real routes against the disposable database, signed webhooks, stubbed Stripe, outbox email and PDF through the real nightly dispatch). Scenarios: confirmation, replay, out-of-order, stale events, cancel before the first charge, conversion, renewal retry with final cancellation, billing and price mismatch, a non-Managed session, a customer mismatch, a transient failure that releases its claim, a live-mode event and a bad signature, and the nightly email count.
+
+Test-infrastructure note: Vitest now uses the automatic JSX runtime (`vitest.config.ts`), because the nightly dispatch imports the PDF renderer. Production build settings are unchanged.
+
+Not done: a real Managed sandbox run, the trial length under Managed, and day-14 timing driven by Stripe's clock rather than by fixture events.

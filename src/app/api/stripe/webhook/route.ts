@@ -6,6 +6,7 @@ import { env } from "@/lib/env";
 import { STAGING } from "@/lib/siteMode";
 import { getStripe, statusFrom } from "@/lib/stripe";
 import { pilotRefusesEvent } from "@/lib/pilot";
+import { handlePilotEvent } from "@/lib/pilot/webhookPilot";
 import { createLoginLink } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { welcomeEmail } from "@/lib/emails";
@@ -58,6 +59,11 @@ export async function POST(req: Request) {
   }
   // Owner pilot: test-mode events only. Refuse anything from live mode before it changes data.
   if (pilotRefusesEvent(event, env.PILOT_MODE)) return NextResponse.json({ error: "Live-mode event refused in pilot" }, { status: 400 });
+  // Owner pilot: test-mode events go through the pilot handler (dedupe, Stripe-authoritative checks).
+  if (env.PILOT_MODE) {
+    const r = await handlePilotEvent(event);
+    return NextResponse.json(r.body, { status: r.status });
+  }
 
   switch (event.type) {
     case "checkout.session.completed": {

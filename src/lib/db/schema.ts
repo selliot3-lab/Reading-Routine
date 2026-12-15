@@ -218,3 +218,29 @@ export const loginTokens = pgTable("login_tokens", {
 export type Parent = typeof parents.$inferSelect;
 export type Child = typeof children.$inferSelect;
 export type Routine = typeof routines.$inferSelect;
+
+/** Owner pilot: every Stripe event ID we have claimed, so a replay does nothing twice. */
+export const pilotProcessedEvents = pgTable("pilot_processed_events", {
+  eventId: text("event_id").primaryKey(),
+  eventType: text("event_type").notNull(),
+  subscriptionId: text("subscription_id"),
+  /** Stripe's event.created (unix seconds), used to recognise stale events for the same subscription. */
+  eventCreated: integer("event_created").notNull(),
+  claimedAt: timestamp("claimed_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Owner pilot: written only after a Checkout Session passes confirmation (Managed, test mode,
+ * billing matches the signup country, customer and price match). Entitlement needs this row.
+ */
+export const pilotSubscriptionChecks = pgTable("pilot_subscription_checks", {
+  subscriptionId: text("subscription_id").primaryKey(),
+  parentId: uuid("parent_id")
+    .notNull()
+    .references(() => parents.id, { onDelete: "cascade" }),
+  priceId: text("price_id").notNull(),
+  currency: text("currency").notNull(),
+  billingCountry: text("billing_country").notNull(),
+  billingRegion: text("billing_region").notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull().defaultNow(),
+});

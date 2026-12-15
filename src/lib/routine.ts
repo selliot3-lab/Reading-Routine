@@ -17,7 +17,7 @@ import { routineEmail } from "./emails";
 import { loadBookSequence } from "./books/db";
 import { decideTonight, type BookState } from "./books/policy";
 import { bookLink } from "./books/links";
-import { ENTITLED_STATUSES } from "./entitlement";
+import { pilotEntitledStatuses } from "./entitlement";
 
 export async function buildRoutine(child: Child, forDate: string): Promise<Routine> {
   const existing = await db.query.routines.findFirst({
@@ -306,7 +306,7 @@ export async function runForChild(child: Child, parent: Parent, now = new Date()
  */
 export async function dispatchDue(now = new Date()) {
   const parents = await db.query.parents.findMany({
-    where: and(inArray(schema.parents.subscriptionStatus, [...ENTITLED_STATUSES]), eq(schema.parents.paused, false)),
+    where: and(inArray(schema.parents.subscriptionStatus, [...pilotEntitledStatuses(env.PILOT_MODE)]), eq(schema.parents.paused, false)),
   });
   const due = parents.filter((p) => localMinutes(p.timezone, now) >= parseHHMM(p.deliveryTime));
   const jobs: { child: Child; parent: Parent }[] = [];
