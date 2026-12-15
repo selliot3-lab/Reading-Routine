@@ -12,9 +12,9 @@ function seeded(seed: string) {
 }
 
 /**
- * Picks tonight's three Spark Words from the bank: words tied to the child's
+ * Picks tonight's two Spark Words from the bank: words tied to the child's
  * interests first (one per interest where possible), then general words.
- * Words the child has already met are skipped. Returns fewer than three only
+ * Words the child has already met are skipped. Returns fewer than two only
  * when the bank has run out; the caller then asks the story writer for new words.
  */
 export function pickSparkWords(opts: {
@@ -23,7 +23,7 @@ export function pickSparkWords(opts: {
   seed: string;
   count?: number;
 }): SparkWord[] {
-  const count = opts.count ?? 3;
+  const count = opts.count ?? 2;
   const rand = seeded(opts.seed);
   const fresh = SPARK_WORDS.filter((w) => !opts.alreadyMet.has(w.word.toLowerCase()));
   const shuffle = <T,>(xs: T[]) =>
