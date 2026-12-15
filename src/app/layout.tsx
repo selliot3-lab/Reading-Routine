@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="container">
             <span>© {new Date().getFullYear()} The Reading Routine · Made in Canada by a teacher and mom · Your family&apos;s data is stored in Canada</span>
             <span>
-              <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
+              <Link href="/faq">Questions</Link> · <Link href="/cancellation">Cancellation</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
             </span>
           </div>
         </footer>

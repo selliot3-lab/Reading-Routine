@@ -346,10 +346,19 @@ export function Onboarding(props: { interests: Interest[]; checkpoints: Checkpoi
           <p>
             14 days free, then <strong>${10 + 8 * (kids.length - 1)} CAD a month</strong>. Cancel anytime from your account.
           </p>
+          <div style={{ fontSize: 15, lineHeight: 1.55, margin: "14px 0", padding: "10px 12px", border: "1px solid #161616" }} aria-label="Before you pay">
+            <p style={{ margin: "0 0 6px" }}><strong>Before you pay</strong></p>
+            <ul style={{ margin: 0, paddingLeft: 20 }}>
+              <li>Monthly subscription. Your free trial ends and billing starts on the trial end date shown after you sign up.</li>
+              <li>Cancel any time in your account under “Billing or cancel.” Cancelling stops future billing. Pausing the reading does not cancel billing.</li>
+              <li>Cancellation and refunds are explained on the <a href="/cancellation" target="_blank">Cancellation and refunds</a> page.</li>
+              <li>Questions? Read the <a href="/faq" target="_blank">Questions</a> page or email hello@thereadingroutine.ca.</li>
+            </ul>
+          </div>
           <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontWeight: 400 }}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ width: 22, height: 22, marginTop: 3 }} />
             <span>
-              I&apos;m this child&apos;s parent or guardian, and I agree to the <a href="/privacy" target="_blank">privacy policy</a> and{" "}
+              I am 18 or older, I&apos;m this child&apos;s parent or guardian, and I agree to the <a href="/privacy" target="_blank">privacy policy</a> and{" "}
               <a href="/terms" target="_blank">terms</a>. My child&apos;s information is stored in Canada and used only to make their
               stories.
             </span>

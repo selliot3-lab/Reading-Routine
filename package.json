@@ -16,7 +16,8 @@
     "dispatch": "tsx scripts/dispatch.ts",
     "test": "vitest run",
     "stories:check": "tsx scripts/check-stories.ts",
-    "stories:draft": "tsx scripts/draft-stories.ts"
+    "stories:draft": "tsx scripts/draft-stories.ts",
+    "launch:check": "tsx scripts/check-launch.ts"
   },
   "dependencies": {
     "@anthropic-ai/bedrock-sdk": "^1.1.2",

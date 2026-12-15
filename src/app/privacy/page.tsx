@@ -1,42 +1,57 @@
-export const metadata = { title: "Privacy — The Reading Routine" };
+import type { Metadata } from "next";
+import { LegalPage } from "../legal/Page";
+
+export const metadata: Metadata = { title: "Privacy — The Reading Routine", robots: { index: false, follow: false } };
 
 export default function Privacy() {
   return (
-    <div className="container" style={{ maxWidth: 760, padding: "40px 16px" }}>
-      <h1 className="script" style={{ fontSize: 48 }}>
-        Privacy
-      </h1>
-      <p className="muted">
-        Draft for review by a lawyer before launch (PIPEDA, and Quebec&apos;s Law 25 if you serve families in Quebec).
+    <LegalPage title="Privacy">
+      <h2>Who is responsible</h2>
+      <p>
+        [TODO: owner: legal entity name and privacy contact]. Email hello@thereadingroutine.ca for any privacy question.
       </p>
       <h2>What we collect</h2>
       <ul>
-        <li>Your email address, first name, time zone and the delivery time you choose.</li>
-        <li>
-          About your child: first name, age, the pronouns to use in stories, interests, and the first names of the special people
-          and pets you choose to add.
-        </li>
-        <li>Your child&apos;s reading level, placement results, and the feedback you tap after reading.</li>
+        <li>About you (the adult): email address, first name, time zone, delivery time, and billing details that our payment provider handles.</li>
+        <li>About your child: first name, age, interests, reading progress, placement choices and the feedback you tap after reading.</li>
+        <li>Not collected: photos, birth dates, home addresses, or any identifier beyond what the service needs. Nicknames are not collected today.</li>
       </ul>
       <h2>How we use it</h2>
       <p>
-        Only to make and send your child&apos;s daily reading routine and to keep their level right. We don&apos;t sell or share
-        your information, and we never use your child&apos;s information for advertising.
+        Only to make and send your child&apos;s reading routine, keep their progress right, and run your account. We do not sell it,
+        and we do not use it for advertising or profiling.
       </p>
-      <h2>Where it&apos;s kept</h2>
+      <h2>Who processes it</h2>
       <p>
-        Your family&apos;s information is stored and processed in Canada: our database and website run in Canadian data centres,
-        and emails are sent from Canada. Bedtime stories come from our own approved library, and your child&apos;s name,
-        special people and pets are filled in on our own servers: your child&apos;s details are never sent to an AI. (Children
-        who finish all 40 levels move on to chapter books, which are written by an AI model running in Canada: Claude, through
-        Amazon Bedrock&apos;s Canada region.) Payments are handled by Stripe, which receives only your email address and payment details, never your
-        child&apos;s information.
+        [TODO: owner: confirm each processor from the live configuration before publishing]. Current design, to be verified:
+        website and app hosting (Vercel); database and file storage (Supabase, Canadian region); email delivery (Amazon SES,
+        Canadian region); payments and subscription billing (Stripe). Chapter books for graduates are written by an AI model
+        through Amazon Bedrock&apos;s Canadian region. Bedtime stories are not written by AI, and your child&apos;s details are never
+        sent to an AI model for story writing.
       </p>
-      <h2>Your choices</h2>
+      <h2>Where it is stored</h2>
       <p>
-        You can update your child&apos;s details, pause or cancel anytime from your account. To delete your account and all of your
-        child&apos;s information, email hello@thereadingroutine.ca and we&apos;ll delete it within 30 days.
+        [TODO: owner: confirm each provider&apos;s data location and any transfer outside Canada, including Stripe]. Where information
+        leaves Canada, we will say so here before you give it to us.
       </p>
-    </div>
+      <h2>Consent and email</h2>
+      <p>
+        Nightly routines and account messages are service emails. We do not currently send marketing email. If we ever do, it
+        will be a separate, unticked choice, and every marketing email will have a working unsubscribe link that we honour.
+      </p>
+      <h2>Analytics and tracking</h2>
+      <p>
+        [TODO: owner: confirm no analytics or advertising tags are loaded before publishing. A code audit found none.]
+      </p>
+      <h2>How long we keep it</h2>
+      <p>[TODO: owner: set retention periods for account data, progress history, email logs and payment records].</p>
+      <h2>Your choices and requests</h2>
+      <p>
+        You can change your child&apos;s details, pause the reading, or cancel in your account. To ask what we hold, to correct it, or
+        to delete your account and your child&apos;s information, email hello@thereadingroutine.ca. [TODO: owner: confirm response time and
+        identity check]. This policy is drafted to reflect the BC Personal Information Protection Act and PIPEDA, and must be
+        reviewed by a qualified professional before publication.
+      </p>
+    </LegalPage>
   );
 }
