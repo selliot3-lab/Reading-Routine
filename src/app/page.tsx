@@ -54,7 +54,7 @@ const faqs = [
   },
   {
     q: "How long does it take?",
-    a: "About 15 minutes: a few minutes for your child's practice, a minute or two for the two words and the talk prompt, and about 8 minutes for the grown-up story and the tip.",
+    a: "About 15 minutes, in two parts: about 5 minutes for your child to read to you, then about 10 minutes for you to read to them, with two words, one talk prompt, the story and a tip.",
   },
   {
     stagingHide: true,
@@ -100,6 +100,9 @@ export default function Home() {
                 See how it works
               </Link>
             </div>
+            <p className="small" style={{ marginTop: 14 }}>
+              <Link href="/research#why-two-turns">Why these two turns?</Link>
+            </p>
             {!STAGING && (
               <p className="small muted" style={{ marginTop: 14 }}>
                 Then $10 a month. Cancel anytime.
@@ -204,30 +207,52 @@ export default function Home() {
         </div>
       </section>
 
+      <section className={s.section} id="two-turns">
+        <div className="container">
+          <h2>Why these two turns?</h2>
+          <p className={s.sectionLede}>The reading routine I wanted for my own kids has two parts.</p>
+          <p>
+            <strong>First, your child reads to you.</strong> A short reading check helps us pick a little book or phonics activity that
+            fits what they’re ready to practise. You’ll know what to say if they get stuck, and they get the chance to read something
+            they can feel proud of.
+          </p>
+          <p>
+            <strong>Then, you read to your child.</strong> They get to hear words and stories they couldn’t read on their own yet. There
+            are two new words to listen for and one question to talk about. And there’s the part I love most: snuggling up together and
+            wanting to find out what happens next.
+          </p>
+          <p className="small muted">About 15 minutes, on paper or on your phone.</p>
+          <p className="small">
+            <Link href="/research#why-two-turns">What the research says, and what it doesn’t prove</Link>
+          </p>
+        </div>
+      </section>
+
       <section className={s.section}>
         <div className="container">
           <h2>Tonight&apos;s routine</h2>
-          <p className={s.sectionLede}>A practice book, two words, a story to read aloud and a tip. About fifteen minutes, start to finish.</p>
+          <p className={s.sectionLede}>Two parts, about fifteen minutes, start to finish.</p>
           <div className={s.tonight}>
             <div>
               <div className={s.mins}>5 MIN</div>
               <h3>They read to you</h3>
               <p>One new practice book or phonics activity, written only with the sounds your child has learned so far, so they can really read it.</p>
               <div className={s.readerSample}>The pup dug in the mud.</div>
+              <p className="small" style={{ marginTop: 12 }}>
+                <strong>Coaching cue:</strong> if they get stuck, ask them to say the first sound, then blend the sounds into the word.
+              </p>
             </div>
             <div>
-              <div className={s.mins}>2 MIN</div>
-              <h3>Two words</h3>
-              <p>Two oral vocabulary words, each with a simple meaning, and one talk prompt to ask together.</p>
+              <div className={s.mins}>10 MIN</div>
+              <h3>You read to them</h3>
+              <p>
+                A separate story for you to read aloud, with two oral vocabulary words, each with a simple meaning, and one talk prompt
+                to ask together. A brief tip for the grown-up comes with it.
+              </p>
               <div className={s.sparkSample}>
                 <strong>enormous</strong>
                 Very, very big.
               </div>
-            </div>
-            <div>
-              <div className={s.mins}>8 MIN</div>
-              <h3>You read to them</h3>
-              <p>A separate story for you to read aloud, with fun in the middle and calm at the end. A brief tip for the grown-up comes with it.</p>
             </div>
           </div>
         </div>

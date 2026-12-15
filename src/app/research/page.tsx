@@ -197,6 +197,38 @@ export default function Research() {
         </div>
       </section>
 
+      <section className={s.section} id="why-two-turns">
+        <div className="container" style={{ maxWidth: 820 }}>
+          <h2>Why these two turns?</h2>
+          <p>
+            Sarah built The Reading Routine for her own children. The two turns follow what the reading research points to, but
+            the exact routine, its order and its timing have not been tested in a study.
+          </p>
+          <p>
+            <strong>Your child reads to you.</strong> The IES What Works Clearinghouse practice guide for early reading recommends linking
+            sounds to letters, teaching decoding, and daily reading of connected text.{" "}
+            <a href="https://ies.ed.gov/ncee/wwc/PracticeGuide/21" target="_blank" rel="noreferrer">
+              IES WWC practice guide
+            </a>
+            . The practice book in each night&apos;s routine uses only the sounds your child has been taught so far.
+          </p>
+          <p>
+            <strong>You read to your child.</strong> In a 2020 meta-analysis of 19 randomized trials, Dowdall and colleagues found that
+            shared picture-book reading interventions with parents were linked to small improvements in children&apos;s language, and
+            that the amount of the intervention mattered. Those trials tested other programs, not The Reading Routine.{" "}
+            <a href="https://pubmed.ncbi.nlm.nih.gov/30737957/" target="_blank" rel="noreferrer">
+              Dowdall et al., 2020
+            </a>
+            .
+          </p>
+          <p>
+            <strong>Joy is a design aim, not a research promise.</strong> The second turn is where Sarah hopes children fall in love
+            with stories: snuggling up together and wanting to find out what happens next. We have not tested whether The Reading
+            Routine builds joy or a love of reading, or whether it changes children&apos;s reading, language or vocabulary.
+          </p>
+        </div>
+      </section>
+
       <section className={s.section}>
         <div className="container">
           <h2>Why each part works</h2>
