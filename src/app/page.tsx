@@ -16,12 +16,6 @@ const research = [
     href: "https://reachoutandread.org/canfield_2020_beyond-language-impacts-of-shared-reading-on-parenting-stress-and-early-parent-child-relational-health",
   },
   {
-    title: "A story a day adds up to a lot of words",
-    body: "Researchers at Ohio State estimated that reading one picture book a day exposes a child to about 290,000 more words by age five than a child who isn't read to.",
-    source: "Logan et al., J. Developmental & Behavioral Pediatrics, 2019",
-    href: "https://www.sciencedaily.com/releases/2019/04/190404074947.htm",
-  },
-  {
     title: "Explaining a word first helps it stick",
     body: "When adults briefly explained word meanings during repeated story reading, children learned nearly twice as many new words (22% vs 12%), and kept them weeks later. Children need to meet a word many times to learn it, so Spark Words come back two and four weeks later.",
     source: "Biemiller & Boote, Journal of Educational Psychology, 2006",
@@ -48,7 +42,7 @@ const faqs = [
   },
   {
     q: "Who made The Reading Routine?",
-    a: "I'm Sarah, a public school teacher and a mom. I built The Reading Routine because finding the right little book at the right time was hard, even for me, and I wanted it to be easy for every family.",
+    a: "I'm Sarah, a BC public school teacher and a mom, with over 20 years in the classroom and a Master of Education in Literacy. I built The Reading Routine because finding the right little book at the right time was hard, even for me. I write and review every little book myself, with help from AI tools.",
   },
   {
     q: "What ages is it for?",
@@ -126,7 +120,7 @@ export default function Home() {
               <div className="kicker">who made this</div>
               <h2 className={s.left}>Built by a teacher and a mom</h2>
               <p>
-                I&apos;m Sarah, a public school teacher and a mom. I know how much it matters to send a child home with a little
+                I&apos;m Sarah, a BC public school teacher and a mom, with over 20 years in the classroom and a Master of Education in Literacy. I&apos;ve also taught in Ontario, the UK and Austria. I know how much it matters to send a child home with a little
                 book that lets them practise the very thing we&apos;ve been working on in class. I also know how hard it is to find
                 that book. Sets are expensive, the skills don&apos;t always come in the same order I teach them, and there&apos;s only
                 so much time in a school day. I do my best, but what goes home isn&apos;t always bang on.
@@ -152,6 +146,7 @@ export default function Home() {
                 <li>Each day: a little book or phonics activity, a quick tip for when they get stuck, and a story for you to read.</li>
                 <li>{STAGING ? "Making the story about your child is coming later." : "Make the story about your child and something they love, if you like."}</li>
                 <li>Print it for a real little book in their hands, or pull it up on your phone.</li>
+                <li>I write and review every little book myself, with help from AI tools.</li>
               </ul>
             </div>
           </div>

@@ -160,8 +160,7 @@ export default function Research() {
             <div className="kicker">research-backed · evidence-based</div>
             <h1>The research behind every page</h1>
             <p>
-              The Reading Routine was designed by a classroom teacher with 20 years of experience and a Master of Education focused
-              on literacy. Every part of the routine comes from what research says about how children learn to read, and how
+              The Reading Routine was designed by a BC public school teacher with over 20 years in the classroom and a Master of Education in Literacy. Every part of the routine comes from what research says about how children learn to read, and how
               families help them.
             </p>
           </div>
