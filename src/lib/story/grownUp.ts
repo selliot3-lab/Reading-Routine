@@ -1,4 +1,6 @@
 import storyData from "../../../content/grown-up-stories.json";
+import syntheticData from "../../../tests/fixtures/grown-up-stories.synthetic.json";
+import { env } from "../env";
 
 /**
  * The grown-up read-aloud for the daily email. Prewritten, original and
@@ -30,7 +32,12 @@ export const PRESET_INTERESTS = [
   { id: "cooking", label: "Cooking" },
 ] as const;
 
-export const STORIES: GrownUpStory[] = (storyData as { stories: GrownUpStory[] }).stories;
+/**
+ * The real bank. A synthetic fixture bank is used only for the local owner browser run:
+ * STORY_BANK=fixture with pilot mode on and a localhost APP_URL. Production never reads it.
+ */
+const useSynthetic = env.STORY_BANK === "fixture" && env.PILOT_MODE && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(env.APP_URL);
+export const STORIES: GrownUpStory[] = ((useSynthetic ? syntheticData : storyData) as { stories: GrownUpStory[] }).stories;
 
 /** Words that must never appear in a story. Kept deliberately short and plain. */
 const BANNED = /\b(stupid|idiot|dumb|hate|kill|killed|blood|bleed|gun|shoot|damn|hell|crap|sexy|drunk|naked)\b/i;
@@ -88,46 +95,50 @@ export function render(story: GrownUpStory, hero: string, personalised = hero !=
 }
 
 export type ChoiceInput = {
-  /** Preset interest id, or null. */
-  interest: string | null;
-  /** The child's nickname as stored, or null. */
-  nickname: string | null;
-  /** Ask for the personalised variant. Without an interest it falls back to the default. */
-  personal: boolean;
-  /** Stories this child has heard recently, most recent first. */
-  recentIds: string[];
-  /** Advances the default rotation when the parent asks for another story. */
-  swap: number;
-  /** A number that changes each day, so the rotation moves forward. */
-  dayIndex: number;
-  /** Test hook: use these stories instead of the shipped library. */
+  /** Stories to choose from. Only approved stories are ever used; drafts are never passed in. */
   pool?: GrownUpStory[];
-  /** Development and tests only: allow unapproved stories. */
-  allowDrafts?: boolean;
+  /** The child's chosen interest (only used when personal is on). */
+  interest: string | null;
+  /** Optional first name or short name for {hero}. Never required. */
+  nickname: string | null;
+  personal: boolean;
+  /** Every story this child has already been sent, most recent first. */
+  played: string[];
+  swap: number;
+  dayIndex: number;
 };
 
+const pickFrom = <T,>(list: T[], seed: number): T => list[((seed % list.length) + list.length) % list.length];
+
 /**
- * Picks tonight's grown-up story. Order: a reviewed interest story when the
- * parent asked for the personalised variant, otherwise the reviewed default
- * rotation (defaults always use the generic words, never the nickname) (skipping the last five stories when possible). Throws when no
- * reviewed story exists, so an unreviewed story is never sent.
+ * Tonight's grown-up story. Order, for each child:
+ *   1. an approved interest story for the child's own interest, if it has not been played yet;
+ *   2. otherwise an approved general story that has not been played yet;
+ *   3. only when every eligible approved story has been played, the least recently played one among
+ *      the child's own interest stories and the general stories (never another interest).
+ * A nickname fills {hero} when present; the generic hero is used otherwise. Throws when no approved story exists.
  */
 export function chooseGrownUp(opts: ChoiceInput): ReturnType<typeof render> {
-  const pool = (opts.pool ?? STORIES).filter((s) => s.approved || opts.allowDrafts);
+  const pool = (opts.pool ?? STORIES).filter((s) => s.approved === true);
+  if (pool.length === 0) throw new Error("No reviewed grown-up stories are approved yet.");
   const hero = cleanNickname(opts.nickname) ?? GENERIC_HERO;
   const interest = opts.personal ? cleanInterest(opts.interest) : null;
-  if (interest) {
-    const personal = pool.find((s) => s.kind === "interest" && s.interest === interest);
-    if (personal) return render(personal, hero, true);
-  }
-  const defaults = pool.filter((s) => s.kind === "default");
-  if (defaults.length === 0) throw new Error("No reviewed grown-up stories are approved yet.");
-  const recent = new Set(opts.recentIds.slice(0, 5));
-  const n = defaults.length;
-  const start = (((opts.dayIndex + opts.swap) % n) + n) % n;
-  for (let k = 0; k < n; k++) {
-    const s = defaults[(start + k) % n];
-    if (!recent.has(s.id)) return render(s, GENERIC_HERO, false);
-  }
-  return render(defaults[start], GENERIC_HERO, false);
+  const seed = opts.dayIndex + opts.swap;
+  const played = new Set(opts.played);
+  const own = interest ? pool.filter((s) => s.kind === "interest" && s.interest === interest) : [];
+  const general = pool.filter((s) => s.kind === "default");
+
+  const unplayedOwn = own.filter((s) => !played.has(s.id));
+  if (unplayedOwn.length > 0) return render(pickFrom(unplayedOwn, seed), hero, true);
+  const unplayedGeneral = general.filter((s) => !played.has(s.id));
+  if (unplayedGeneral.length > 0) return render(pickFrom(unplayedGeneral, seed), hero, false);
+
+  // Every eligible approved story has been played: repeat the one played longest ago, never an unrelated interest.
+  const eligible = [...own, ...general];
+  if (eligible.length === 0) throw new Error("No reviewed grown-up stories are approved for this child yet.");
+  const lastPlayed = (id: string) => opts.played.indexOf(id);
+  const oldest = Math.max(...eligible.map((s) => lastPlayed(s.id)));
+  const candidates = eligible.filter((s) => lastPlayed(s.id) === oldest);
+  const chosen = pickFrom(candidates, seed);
+  return render(chosen, hero, chosen.kind === "interest");
 }

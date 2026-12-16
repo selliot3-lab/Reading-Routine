@@ -49,7 +49,7 @@ const parent = { id: "p", email: "x@example.com", timezone: "America/Toronto" } 
 const child = { id: "c", firstName: "Maya" } as unknown as Child;
 const links = { pdf: "https://app.test/r/t", screen: "https://app.test/r/t?format=screen", account: "https://app.test/account", feedback: (v: string) => `https://app.test/f/${v}` };
 const pool = STORIES.map((s) => ({ ...s, approved: true }));
-const story = chooseGrownUp({ interest: null, nickname: null, personal: false, recentIds: [], swap: 0, dayIndex: 0, pool });
+const story = chooseGrownUp({ interest: null, nickname: null, personal: false, played: [], swap: 0, dayIndex: 0, pool });
 const routine = {
   forDate: "2026-12-15",
   mode: "standard",

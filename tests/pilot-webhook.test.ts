@@ -127,6 +127,7 @@ beforeAll(async () => {
     STRIPE_PRICE_MONTHLY_CAD: "price_fixture_monthly_cad",
     STRIPE_PRICE_ANNUAL_CAD: "price_fixture_annual_cad",
     APP_URL: "http://localhost:3000",
+    STORY_BANK: "fixture", // synthetic, approved test bank only (the real candidates are not approved)
   });
   delete process.env.PILOT_CHECKOUT_CURRENCIES;
   const { default: StripeCls } = await import("stripe");

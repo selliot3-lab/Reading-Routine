@@ -102,15 +102,14 @@ export function personalize(t: StoryTemplate, c: StoryReader): FilledStory {
 /**
  * Picks tonight's story: one the child hasn't heard, from their interests
  * first, preferring stories whose Spark Words they haven't met. Only approved
- * stories are used, unless `allowDrafts` (development and previews).
+ * stories are used. Drafts are never served.
  */
 export function pickStory(opts: {
   interests: string[];
   heard: Set<string>;
   metWords: Set<string>;
-  allowDrafts?: boolean;
 }): StoryTemplate | null {
-  const pool = STORIES.filter((s) => s.approved || opts.allowDrafts);
+  const pool = STORIES.filter((s) => s.approved);
   const fresh = pool.filter((s) => !opts.heard.has(s.id));
   const score = (s: StoryTemplate) =>
     (opts.interests.includes(s.interest) ? 10 : 0) + s.sparkWords.filter((w) => !opts.metWords.has(w.toLowerCase())).length;

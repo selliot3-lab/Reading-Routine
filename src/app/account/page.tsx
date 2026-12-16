@@ -178,7 +178,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                       interest: k.storyInterest,
                       nickname: k.storyNickname,
                       personal: k.storyPersonal,
-                      recentIds: [],
+                      played: [],
                       swap: k.storySwap,
                       dayIndex: Math.floor(Date.now() / 86_400_000),
                     });

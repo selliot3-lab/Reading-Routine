@@ -27,12 +27,29 @@ Six defaults rotate for every child. Eight interest stories are used only when a
 
 All 14 pass the structural checks (vocabulary words, talk question, placeholders, length bounds). This is a structure check only. It does not judge tone, accuracy or suitability.
 
-## Repeat coverage for a 14-night trial
+## Story choice (current rule)
 
-Simulated with the real `chooseGrownUp` and the same per-child history rule as the nightly routine (last 5 stories avoided, rotation from the day index):
+For each night, for each child:
+1. An **approved** interest story for the child's own interest, if it has not been played yet (personal variant on).
+2. Otherwise an **approved** general story not yet played.
+3. Only when every eligible approved story has been played: the one played longest ago, from the child's own interest or the general stories. Never another interest.
 
-- **Default child (no interest):** 6 distinct stories across 14 nights, no story more than 3 times.
-- **Personalised child (interest and personal variant on):** 1 distinct story, the same interest story on all 14 nights. **This is a real gap.** The interest choice returns before the rotation runs. Fixing it needs more reviewed interest stories (about 7 per interest for a 14-night trial), or an owner decision to alternate with defaults (which still repeats the interest story 7 times). Not changed in this tranche.
+Drafts are never used. With nothing approved, nothing is sent. A nickname fills `{hero}` when it is clean; otherwise the generic hero is used. Nickname and interest are optional.
+
+## Minimum editorial coverage (no repeats in a 14-night trial)
+
+A child can get 14 different stories only if their eligible approved pool has at least 14 stories: general stories G plus, for an interest-personalised child, that interest's approved stories I.
+
+| Trial | Approved needed for 14 distinct nights |
+|---|---|
+| No interest (any child) | **14 general** |
+| Interest X, personalised | G + I(X) ≥ 14, so G ≥ 14 − I(X) |
+
+Current bank: 0 approved, so no trial can run yet. If the 6 current general drafts were approved, a child with no interest would still need 8 more general stories. A child with one approved interest story (1 + 6 = 7) would still need 7 more general stories (13 in total). Below 14 usable stories, repeats are unavoidable, and the rule repeats the least recently played story from the child's own pool.
+
+## Synthetic test bank
+
+Unit tests and the local owner browser run use `tests/fixtures/grown-up-stories.synthetic.json`: 16 approved synthetic general stories, 2 approved synthetic stories per interest, and one synthetic draft that must never be served. It is selected only with `STORY_BANK=fixture`, pilot mode on, and a localhost APP_URL. None of it is a candidate for children.
 
 ## Safe, bounded personalisation (no AI service)
 
@@ -59,5 +76,5 @@ They crossed the finish line together. The picnic was still being unpacked, and 
 ## Owner-only gates
 
 1. Editorial approval of each story. Set `approved` only after Sarah's review, never by a script.
-2. Decision on the personalised-repeat gap: more interest stories, or an interleaving rule.
-3. Keep `ALLOW_DRAFT_STORIES` unset for any release. It is a fixture switch only.
+2. Editorial coverage: at least 14 approved general stories before any trial can avoid repeats (see the table above).
+3. `STORY_BANK=fixture` is a local test switch only and is ignored outside pilot mode on localhost.

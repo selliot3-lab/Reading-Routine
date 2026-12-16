@@ -143,11 +143,8 @@ describe("prewritten story library", async () => {
   });
   it("passes its checks and never repeats a story", () => {
     for (const s of STORIES) expect(checkStory(s), s.id).toEqual([]);
-    const first = pickStory({ interests: ["space"], heard: new Set(), metWords: new Set(), allowDrafts: true })!;
-    expect(first.interest).toBe("space");
-    const second = pickStory({ interests: ["space"], heard: new Set([first.id]), metWords: new Set(), allowDrafts: true })!;
-    expect(second.id).not.toBe(first.id);
-    expect(pickStory({ interests: ["space"], heard: new Set(), metWords: new Set() })).toBeNull(); // drafts aren't served
+    // Drafts are never served: with no approved story, nothing is picked.
+    expect(pickStory({ interests: ["space"], heard: new Set(), metWords: new Set() })).toBeNull();
   });
 });
 

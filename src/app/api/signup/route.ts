@@ -6,7 +6,7 @@ import { levelFromPlacementToken, PlacementRequired } from "@/lib/placementToken
 import { INTERESTS } from "@/lib/content";
 import { env, isStripeConfigured } from "@/lib/env";
 import { getStripe, subscriptionItems } from "@/lib/stripe";
-import { createLoginLink } from "@/lib/auth";
+import { createLoginLink, currentParentId } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { welcomeEmail } from "@/lib/emails";
 import { paidSignupAllowed } from "@/lib/markets";
@@ -99,11 +99,11 @@ export async function POST(req: Request) {
   } else if (!paidSignupAllowed(b.country, env.PAID_SIGNUP_COUNTRIES)) {
     return NextResponse.json({ error: "The Reading Routine is not available in your country yet." }, { status: 403 });
   }
-  if (b.children.length < 1) {
-    return NextResponse.json({ error: "Add at least one child to continue." }, { status: 400 });
-  }
-  // Resolve every child's starting level before anything is written. No token, no placement.
-  let levels: number[];
+  const email = b.email.toLowerCase();
+  const knownInterests = new Set(INTERESTS.map((i) => i.id));
+
+  // Every child sent must carry a signed check (no check, no placement). Checked before any database call.
+  let levels: number[] = [];
   try {
     levels = b.children.map((c) => levelFromPlacementToken(c.placementToken, env.SESSION_SECRET));
   } catch (e) {
@@ -112,8 +112,6 @@ export async function POST(req: Request) {
     }
     throw e;
   }
-  const email = b.email.toLowerCase();
-  const knownInterests = new Set(INTERESTS.map((i) => i.id));
 
   const existing = await db.query.parents.findFirst({ where: eq(schema.parents.email, email) });
   if (existing && ["trialing", "active", "past_due"].includes(existing.subscriptionStatus)) {
@@ -121,6 +119,17 @@ export async function POST(req: Request) {
       { error: "You already have an account with this email. Sign in to add a child or change settings." },
       { status: 409 },
     );
+  }
+  // A returning account changes only when its own parent is signed in. Fail closed: no contact change,
+  // no child change and no checkout for an unproven owner. Nothing is written before this check.
+  if (existing && (await currentParentId()) !== existing.id) {
+    return NextResponse.json({ error: "Sign in to your account to continue.", reason: "sign-in-required" }, { status: 403 });
+  }
+  // A returning account keeps every child and their progress. Its children change only through the account's own controls.
+  const existingKids = existing ? await db.query.children.findMany({ where: eq(schema.children.parentId, existing.id) }) : [];
+  const keepChildren = existingKids.length > 0;
+  if (!keepChildren && b.children.length < 1) {
+    return NextResponse.json({ error: "Add at least one child to continue." }, { status: 400 });
   }
 
   const [parent] = existing
@@ -134,30 +143,32 @@ export async function POST(req: Request) {
         .values({ email, firstName: b.firstName || null, deliveryTime: b.deliveryTime, timezone: b.timezone, country: b.country, consentAt: new Date() })
         .returning();
 
-  // A restarted sign-up replaces any children from an unfinished attempt.
-  await db.delete(schema.children).where(eq(schema.children.parentId, parent.id));
-  const today = new Date().toISOString().slice(0, 10);
-  const kids = await db
-    .insert(schema.children)
-    .values(
-      b.children.map((c, i) => {
-        return {
-          parentId: parent.id,
-          firstName: c.firstName,
-          age: c.age,
-          pronouns: c.pronouns,
-          interests: c.interests.filter((i) => knownInterests.has(i)),
-          favouriteThings: c.favouriteThings,
-          specialPeople: c.specialPeople.filter((p) => p.name),
-          pets: c.pets.filter((p) => p.name),
-          // Raw answers are never stored. Only the verified starting level is kept.
-          placement: null,
-          level: levels[i],
-          levelStartedAt: today,
-        };
-      }),
-    )
-    .returning();
+  // Only a brand-new account (no children yet) gets children from this form. Nothing is ever deleted here.
+  let kids = existingKids;
+  if (!keepChildren) {
+    const today = new Date().toISOString().slice(0, 10);
+    kids = await db
+      .insert(schema.children)
+      .values(
+        b.children.map((c, i) => {
+          return {
+            parentId: parent.id,
+            firstName: c.firstName,
+            age: c.age,
+            pronouns: c.pronouns,
+            interests: c.interests.filter((i) => knownInterests.has(i)),
+            favouriteThings: c.favouriteThings,
+            specialPeople: c.specialPeople.filter((p) => p.name),
+            pets: c.pets.filter((p) => p.name),
+            // Raw answers are never stored. Only the verified starting level is kept.
+            placement: null,
+            level: levels[i],
+            levelStartedAt: today,
+          };
+        }),
+      )
+      .returning();
+  }
 
   if (!pilot && !isStripeConfigured()) {
     // Development without Stripe: start the trial directly.

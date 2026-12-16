@@ -52,9 +52,9 @@ const env = {
   PILOT_OWNER_EMAILS: OWNER,
   EMAIL_TRANSPORT: "outbox",
   NODE_ENV: "production",
-  // Fixture only: the shipped grown-up stories are not yet reviewed, so the synthetic run uses
-  // draft stories. This flag must never be set for a real pilot parent.
-  ALLOW_DRAFT_STORIES: "1",
+  // Fixture only: the shipped grown-up stories are not approved, so this local run uses a synthetic,
+  // approved test bank (tests/fixtures). STORY_BANK=fixture is ignored outside pilot mode on localhost.
+  STORY_BANK: "fixture",
   // Real-PDF proof: book 001 from the verified catalogue, kept in a private local store outside the repo.
   BOOK_DELIVERY: "on",
   BOOKS_STORAGE: "local",
@@ -86,6 +86,34 @@ function loginTokenFor(email) {
   }
   return null;
 }
+
+
+/** The reading check, answered by one button for every word (the parent's real answers on the check screen). */
+async function readingCheck(page, answer) {
+  await page.click("text=Start the check");
+  let clicks = 0;
+  while (clicks < 80 && !(await page.textContent("body")).includes("Thank you for checking together")) {
+    const btn = page.getByRole("button", { name: answer, exact: true });
+    if ((await btn.count()) === 0) {
+      await page.waitForTimeout(300);
+      clicks++;
+      continue;
+    }
+    await btn.click();
+    clicks++;
+    await page.waitForTimeout(120);
+  }
+  await page.waitForSelector("text=Thank you for checking together", { timeout: 30_000 });
+  return (await page.textContent("body")).match(/Level (\d+)/)?.[1] ?? null;
+}
+/** Routine emails for one child, by the subject line the email carries. */
+const routineFor = (email, childName) =>
+  routineMailsFor(email).filter((f) => fs.readFileSync(path.join(ROOT, ".outbox", f), "utf8").includes(`| Subject: Tonight's Reading Routine for ${childName}`));
+const mailBody = (f) => fs.readFileSync(path.join(ROOT, ".outbox", f), "utf8");
+const bookLinkIn = (body, token) => {
+  const m = body.match(new RegExp(`/b/${token}\\?e=\\d+&(?:amp;)?s=[A-Za-z0-9_-]+`));
+  return m ? `${APP}${m[0].replace(/&amp;/g, "&")}` : null;
+};
 
 async function waitFor(fn, label, ms = 60_000) {
   const end = Date.now() + ms;
@@ -293,6 +321,115 @@ async function main() {
     const oldLocal = crypto.createHmac("sha256", env.SESSION_SECRET).update(`local|books/001.pdf|${Math.floor(Date.now() / 1000) - 60}`).digest("base64url");
     const oldFile = await fetch(`${APP}/api/pilot/books-local/books/001.pdf?e=${Math.floor(Date.now() / 1000) - 60}&s=${oldLocal}`);
     check("book: an expired private file link is refused (410)", oldFile.status === 410, `status ${oldFile.status}`);
+
+    // ---------- 3c. Siblings: a second child through the real profile and check screens ----------
+    await owner.goto(`${APP}/account`);
+    await owner.click("text=Add another child");
+    await owner.waitForURL(/\/pilot\/profile\?new=1/, { timeout: 30_000 });
+    await owner.fill("#name", "Tam");
+    await owner.check('input[type="checkbox"] >> nth=1');
+    await owner.click('button[type="submit"]');
+    await owner.waitForURL(/\/pilot\/check\?child=/, { timeout: 30_000 });
+    const [{ id: tamId }] = await sql`select c.id from children c join parents p on p.id = c.parent_id where p.email = ${OWNER} and c.first_name = 'Tam'`;
+    check("sibling: Tam's check opens from Tam's own link", owner.url().includes(`child=${tamId}`));
+    const [{ level: samLevel }] = await sql`select c.level from children c join parents p on p.id = c.parent_id where p.email = ${OWNER} and c.first_name = 'Sam'`;
+    const tamLevel = await readingCheck(owner, "Got it");
+    check("sibling: Tam's check is applied", Boolean(tamLevel), tamLevel ? `Level ${tamLevel}` : "no level");
+    check("siblings: Sam's and Tam's checks give different levels", String(samLevel) !== tamLevel, `Sam ${samLevel}, Tam ${tamLevel}`);
+
+    await owner.goto(`${APP}/account`);
+    // The innermost card that holds Tam's form (outer wrappers also match, and come first).
+    const tamSec = owner.locator("section.card").filter({ has: owner.locator(`#lesson-${tamId}`) }).last();
+    await tamSec.locator("summary", { hasText: "Edit interests, people and pets" }).click();
+    await tamSec.locator("summary", { hasText: "Printed book" }).click();
+    await tamSec.locator(`#lesson-${tamId}`).fill("3");
+    await Promise.all([
+      owner.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(`${APP}/account`)),
+      tamSec.locator('button[value="lesson"]').click(),
+    ]);
+    await tamSec.locator("summary", { hasText: "Grown-up read-aloud" }).click();
+    await tamSec.locator(`#interest-${tamId}`).selectOption("animals");
+    await tamSec.locator(`#nick-${tamId}`).fill("Tam");
+    await tamSec.locator('input[name="personal"]').check();
+    await Promise.all([
+      owner.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(`${APP}/account`)),
+      tamSec.locator('button:has-text("Save story settings")').click(),
+    ]);
+    await sql`update parents set delivery_time = '00:00', timezone = 'UTC' where email = ${OWNER}`;
+    const dispatch4 = await fetch(`${APP}/api/cron/dispatch`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+    const dispatch5 = await fetch(`${APP}/api/cron/dispatch`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+    check("siblings: each child gets their own routine email, once, and a second run adds none", dispatch4.status === 200 && dispatch5.status === 200 && routineFor(OWNER, "Sam").length === 1 && routineFor(OWNER, "Tam").length === 1, `Sam ${routineFor(OWNER, "Sam").length}, Tam ${routineFor(OWNER, "Tam").length}`);
+    const [samToday] = await sql`select r.book_id, r.story->>'storyId' as story, r.token from routines r join children c on c.id = r.child_id join parents p on p.id = c.parent_id where p.email = ${OWNER} and c.first_name = 'Sam' order by r.for_date desc limit 1`;
+    const [tamToday] = await sql`select r.book_id, r.story->>'storyId' as story, r.token from routines r join children c on c.id = r.child_id join parents p on p.id = c.parent_id where p.email = ${OWNER} and c.first_name = 'Tam' order by r.for_date desc limit 1`;
+    check("siblings: different books tonight (Sam from the start, Tam from lesson 3)", samToday.book_id === "001" && tamToday.book_id && tamToday.book_id !== "001", `Sam ${samToday.book_id}, Tam ${tamToday.book_id}`);
+    check("siblings: stories are chosen for each child (Tam's interest story, Sam's general)", /^synthetic-animals-/.test(tamToday.story) && /^synthetic-general-/.test(samToday.story), `Sam ${samToday.story}, Tam ${tamToday.story}`);
+    check("siblings: each email names only its own child", mailBody(routineFor(OWNER, "Tam")[0]).includes("Tam") && !mailBody(routineFor(OWNER, "Tam")[0]).includes("for Sam"));
+
+    // ---------- 3d. A second ACTIVE family: its own book downloads; the first family's link does not ----------
+    const SECOND = `second-${tag}@example.invalid`;
+    const secondCtx = await browser.newContext();
+    const second = await secondCtx.newPage();
+    await second.goto(`${APP}/start`);
+    await second.fill("#email", SECOND);
+    await second.fill("#pname", "Second");
+    await second.selectOption("#region", "ON");
+    await second.check('input[type="checkbox"]');
+    await second.click('button[type="submit"]');
+    await second.waitForURL(/\/checkout\/cs_/, { timeout: 30_000 });
+    await second.click("#start-trial");
+    await second.waitForURL(/\/welcome\?session_id=cs_/, { timeout: 60_000 });
+    await waitFor(() => loginTokenFor(SECOND), "second family welcome email");
+    await second.goto(`${APP}/auth/verify?t=${loginTokenFor(SECOND)}`);
+    await second.click("button[type=submit]");
+    await second.waitForURL(/\/account/, { timeout: 30_000 });
+    await second.goto(`${APP}/pilot/profile`);
+    await second.fill("#name", "Eve");
+    await second.check('input[type="checkbox"] >> nth=0');
+    await second.click('button[type="submit"]');
+    await second.waitForURL(/\/pilot\/check/, { timeout: 30_000 });
+    const eveLevel = await readingCheck(second, "Not yet");
+    check("second family: its own reading check is applied", Boolean(eveLevel));
+    await second.goto(`${APP}/account`);
+    await second.click("text=Edit interests, people and pets");
+    await second.click("text=Printed book: starting point and pause");
+    await Promise.all([
+      second.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(`${APP}/account`)),
+      second.click('button[value="start"]'),
+    ]);
+    await sql`update parents set delivery_time = '00:00', timezone = 'UTC' where email = ${SECOND}`;
+    const dispatch6 = await fetch(`${APP}/api/cron/dispatch`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+    check("second family: its routine is sent with a book link", dispatch6.status === 200 && routineFor(SECOND, "Eve").length === 1);
+    const [eveRoutine] = await sql`select r.token, r.book_id from routines r join children c on c.id = r.child_id join parents p on p.id = c.parent_id where p.email = ${SECOND}`;
+    const eveLink = bookLinkIn(mailBody(routineFor(SECOND, "Eve")[0]), eveRoutine.token);
+    check("second family: the email carries Eve's own signed link to book 001", Boolean(eveLink) && eveRoutine.book_id === "001");
+    const [samRoutine] = await sql`select r.token from routines r join children c on c.id = r.child_id join parents p on p.id = c.parent_id where p.email = ${OWNER} and c.first_name = 'Sam' order by r.for_date desc limit 1`;
+    const samLink = bookLinkIn(mailBody(routineFor(OWNER, "Sam")[0]), samRoutine.token);
+    const eveOwn = await second.request.get(eveLink, { maxRedirects: 0 });
+    check("second family: its own link redirects to its private file", eveOwn.status() === 302, `status ${eveOwn.status()}`);
+    const eveFile = await second.request.get(eveOwn.headers()["location"]);
+    const eveSha = crypto.createHash("sha256").update(await eveFile.body()).digest("hex");
+    check("second family: its own PDF matches the verified SHA-256", eveFile.status() === 200 && eveSha === BOOK_SHA, `hash ${eveSha.slice(0, 12)}…`);
+    const eveOnFirst = await second.request.get(samLink, { maxRedirects: 0 });
+    check("second family: the first family's book link is refused", eveOnFirst.status() === 403, `status ${eveOnFirst.status()}`);
+    const ownerOnSecond = await owner.request.get(eveLink, { maxRedirects: 0 });
+    check("first family: the second family's book link is refused", ownerOnSecond.status() === 403, `status ${ownerOnSecond.status()}`);
+    await secondCtx.close();
+
+    // ---------- 3e. Returning owner: sign out and back in; both children and prior routines are unchanged ----------
+    const snapshot = () => sql`select c.first_name, c.level, c.book_cursor, c.placement_mode, (select count(*) from routines r where r.child_id = c.id)::int as routines from children c join parents p on p.id = c.parent_id where p.email = ${OWNER} order by c.first_name`;
+    const beforeReturn = await snapshot();
+    await owner.goto(`${APP}/account`);
+    await owner.click("text=Sign out");
+    const mailsBeforeLogin = outboxFor(OWNER).length;
+    await owner.goto(`${APP}/account/login`);
+    await owner.fill("#email", OWNER);
+    await owner.click("text=Email me a sign-in link");
+    await waitFor(async () => outboxFor(OWNER).length > mailsBeforeLogin, "owner's sign-in email");
+    await owner.goto(`${APP}/auth/verify?t=${loginTokenFor(OWNER)}`);
+    await owner.click("button[type=submit]");
+    await owner.waitForURL(/\/account/, { timeout: 30_000 });
+    const afterReturn = await owner.textContent("body");
+    check("returning owner: both children and their routines are still there", JSON.stringify(await snapshot()) === JSON.stringify(beforeReturn) && afterReturn.includes("Sam") && afterReturn.includes("Tam"), JSON.stringify(beforeReturn.map((r) => [r.first_name, r.routines])));
 
     // Same owner, later revoked: the owner's own signed-in session and emailed link must stop working once the
     // subscription is cancelled. Entitlement is checked on every request, not only at sign-in.

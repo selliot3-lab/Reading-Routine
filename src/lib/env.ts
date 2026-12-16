@@ -26,7 +26,8 @@ export const env = {
   /** "bedrock" in production; "mock" writes a canned story so the app runs without AWS. */
   STORY_ENGINE: opt("STORY_ENGINE", "mock") as "bedrock" | "mock",
   /** Serve bedtime stories the founder hasn't approved yet ("1" in development and previews). */
-  ALLOW_DRAFT_STORIES: opt("ALLOW_DRAFT_STORIES", process.env.NODE_ENV === "production" ? "" : "1") === "1",
+  /** Synthetic story bank for the local owner browser run only (see grownUp.ts). Default: the real bank. */
+  STORY_BANK: opt("STORY_BANK", "real") as "real" | "fixture",
 
   // Email: Amazon SES in ca-central-1. "outbox" saves emails to ./.outbox instead.
   EMAIL_TRANSPORT: opt("EMAIL_TRANSPORT", "outbox") as "ses" | "outbox",

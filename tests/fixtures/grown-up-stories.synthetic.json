@@ -1,0 +1,846 @@
+{
+  "_about": "SYNTHETIC test bank. Not approved content. Used only by STORY_BANK=fixture in the local owner run and by unit tests.",
+  "stories": [
+    {
+      "id": "synthetic-general-01",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 1",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 1?",
+      "paragraphs": [
+        "Synthetic test story 1. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 1 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-02",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 2",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 2?",
+      "paragraphs": [
+        "Synthetic test story 2. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 2 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-03",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 3",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 3?",
+      "paragraphs": [
+        "Synthetic test story 3. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 3 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-04",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 4",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 4?",
+      "paragraphs": [
+        "Synthetic test story 4. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 4 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-05",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 5",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 5?",
+      "paragraphs": [
+        "Synthetic test story 5. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 5 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-06",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 6",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 6?",
+      "paragraphs": [
+        "Synthetic test story 6. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 6 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-07",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 7",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 7?",
+      "paragraphs": [
+        "Synthetic test story 7. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 7 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-08",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 8",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 8?",
+      "paragraphs": [
+        "Synthetic test story 8. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 8 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-09",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 9",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 9?",
+      "paragraphs": [
+        "Synthetic test story 9. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 9 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-10",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 10",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 10?",
+      "paragraphs": [
+        "Synthetic test story 10. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 10 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-11",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 11",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 11?",
+      "paragraphs": [
+        "Synthetic test story 11. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 11 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-12",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 12",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 12?",
+      "paragraphs": [
+        "Synthetic test story 12. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 12 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-13",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 13",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 13?",
+      "paragraphs": [
+        "Synthetic test story 13. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 13 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-14",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 14",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 14?",
+      "paragraphs": [
+        "Synthetic test story 14. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 14 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-15",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 15",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 15?",
+      "paragraphs": [
+        "Synthetic test story 15. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 15 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-general-16",
+      "kind": "default",
+      "approved": true,
+      "title": "Synthetic general 16",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic question 16?",
+      "paragraphs": [
+        "Synthetic test story 16. The general placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the general placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 16 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-animals-1",
+      "kind": "interest",
+      "interest": "animals",
+      "approved": true,
+      "title": "Synthetic animals 1",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic animals question 1?",
+      "paragraphs": [
+        "Synthetic test story 1. The animals placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the animals placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 1 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-animals-2",
+      "kind": "interest",
+      "interest": "animals",
+      "approved": true,
+      "title": "Synthetic animals 2",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic animals question 2?",
+      "paragraphs": [
+        "Synthetic test story 2. The animals placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the animals placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 2 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-music-1",
+      "kind": "interest",
+      "interest": "music",
+      "approved": true,
+      "title": "Synthetic music 1",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic music question 1?",
+      "paragraphs": [
+        "Synthetic test story 1. The music placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the music placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 1 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-music-2",
+      "kind": "interest",
+      "interest": "music",
+      "approved": true,
+      "title": "Synthetic music 2",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic music question 2?",
+      "paragraphs": [
+        "Synthetic test story 2. The music placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the music placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 2 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-space-1",
+      "kind": "interest",
+      "interest": "space",
+      "approved": true,
+      "title": "Synthetic space 1",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic space question 1?",
+      "paragraphs": [
+        "Synthetic test story 1. The space placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the space placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 1 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-space-2",
+      "kind": "interest",
+      "interest": "space",
+      "approved": true,
+      "title": "Synthetic space 2",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic space question 2?",
+      "paragraphs": [
+        "Synthetic test story 2. The space placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the space placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 2 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-art-1",
+      "kind": "interest",
+      "interest": "art",
+      "approved": true,
+      "title": "Synthetic art 1",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic art question 1?",
+      "paragraphs": [
+        "Synthetic test story 1. The art placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the art placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 1 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-art-2",
+      "kind": "interest",
+      "interest": "art",
+      "approved": true,
+      "title": "Synthetic art 2",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic art question 2?",
+      "paragraphs": [
+        "Synthetic test story 2. The art placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the art placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 2 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-building-1",
+      "kind": "interest",
+      "interest": "building",
+      "approved": true,
+      "title": "Synthetic building 1",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic building question 1?",
+      "paragraphs": [
+        "Synthetic test story 1. The building placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the building placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 1 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-building-2",
+      "kind": "interest",
+      "interest": "building",
+      "approved": true,
+      "title": "Synthetic building 2",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic building question 2?",
+      "paragraphs": [
+        "Synthetic test story 2. The building placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the building placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 2 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-sports-1",
+      "kind": "interest",
+      "interest": "sports",
+      "approved": true,
+      "title": "Synthetic sports 1",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic sports question 1?",
+      "paragraphs": [
+        "Synthetic test story 1. The sports placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the sports placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 1 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-sports-2",
+      "kind": "interest",
+      "interest": "sports",
+      "approved": true,
+      "title": "Synthetic sports 2",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic sports question 2?",
+      "paragraphs": [
+        "Synthetic test story 2. The sports placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the sports placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 2 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-nature-1",
+      "kind": "interest",
+      "interest": "nature",
+      "approved": true,
+      "title": "Synthetic nature 1",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic nature question 1?",
+      "paragraphs": [
+        "Synthetic test story 1. The nature placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the nature placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 1 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-nature-2",
+      "kind": "interest",
+      "interest": "nature",
+      "approved": true,
+      "title": "Synthetic nature 2",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic nature question 2?",
+      "paragraphs": [
+        "Synthetic test story 2. The nature placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the nature placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 2 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-cooking-1",
+      "kind": "interest",
+      "interest": "cooking",
+      "approved": true,
+      "title": "Synthetic cooking 1",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic cooking question 1?",
+      "paragraphs": [
+        "Synthetic test story 1. The cooking placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the cooking placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 1 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-cooking-2",
+      "kind": "interest",
+      "interest": "cooking",
+      "approved": true,
+      "title": "Synthetic cooking 2",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "a stand-in word"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "made for testing"
+        }
+      ],
+      "talkQuestion": "Synthetic cooking question 2?",
+      "paragraphs": [
+        "Synthetic test story 2. The cooking placeholder is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the cooking placeholder.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 2 is here, and it is not for a child.",
+        "The placeholder word appears once more, and the word synthetic appears here too.",
+        "Stop here for the test."
+      ]
+    },
+    {
+      "id": "synthetic-draft-never-served",
+      "kind": "default",
+      "approved": false,
+      "title": "Synthetic draft",
+      "vocab": [
+        {
+          "word": "placeholder",
+          "meaning": "x"
+        },
+        {
+          "word": "synthetic",
+          "meaning": "x"
+        }
+      ],
+      "talkQuestion": "Draft question?",
+      "paragraphs": [
+        "Synthetic test story 99. The draft is a placeholder used by the test suite only.",
+        "{hero} walked through the day and noticed a small detail about the draft.",
+        "Nothing happens in this text except the test checking that a story was chosen.",
+        "The end of synthetic test story 99 is here, and it is not for a child.",
+        "The placeholder word and synthetic appear here.",
+        "Stop."
+      ]
+    }
+  ]
+}

@@ -15,7 +15,7 @@ const links = {
 };
 
 function nightlyRoutine() {
-  const story = chooseGrownUp({ interest: null, nickname: null, personal: false, recentIds: [], swap: 0, dayIndex: 0, pool });
+  const story = chooseGrownUp({ interest: null, nickname: null, personal: false, played: [], swap: 0, dayIndex: 0, pool });
   // Mirrors routine.ts: the two Spark Words are the story's two vocabulary words.
   const sparkWords = story.vocab.map((v) => ({ word: v.word, definition: v.meaning, introTip: "", picture: null, isNew: true }));
   const routine = {

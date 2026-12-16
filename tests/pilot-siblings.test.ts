@@ -74,7 +74,7 @@ beforeAll(async () => {
     BOOK_DELIVERY: "on",
     BOOKS_STORAGE: "local",
     BOOKS_LOCAL_DIR: STORE,
-    ALLOW_DRAFT_STORIES: "1", // fixture only: the grown-up stories are not approved yet
+    STORY_BANK: "fixture", // synthetic, approved test bank only: the real candidates are not approved yet
   });
   delete process.env.PILOT_CHECKOUT_CURRENCIES;
   const dbm = await import("@/lib/db");
@@ -234,8 +234,8 @@ describe.skipIf(!dbOk)("integration: siblings, two families, cancellation (real 
     expect(rb?.status).toBe("sent");
     expect(ra!.bookId).toBe(H.books[0].bookId);
     expect(rb!.bookId).not.toBe(ra!.bookId);
-    expect((ra!.story as any).storyId).toMatch(/^interest-/);
-    expect((rb!.story as any).storyId).toMatch(/^default-/);
+    expect((ra!.story as any).storyId).toMatch(/^synthetic-animals-/);
+    expect((rb!.story as any).storyId).toMatch(/^synthetic-general-/);
     expect(await routinesFor(cal)).toHaveLength(0);
   });
 

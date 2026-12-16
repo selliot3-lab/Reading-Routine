@@ -71,15 +71,14 @@ export async function buildRoutine(child: Child, forDate: string): Promise<Routi
     // nickname choose the personalised variant; otherwise the default rotation.
     // The child's book is chosen separately, below, and is never swapped here.
     const past = await db.query.routines.findMany({ where: eq(schema.routines.childId, child.id), orderBy: desc(schema.routines.forDate) });
-    const recentIds = past.flatMap((r) => (r.story?.storyId ? [r.story.storyId] : []));
+    const played = past.flatMap((r) => (r.story?.storyId ? [r.story.storyId] : []));
     const chosen = chooseGrownUp({
       interest: child.storyInterest,
       nickname: child.storyNickname,
       personal: child.storyPersonal,
-      recentIds,
+      played,
       swap: child.storySwap,
       dayIndex: dayIndexOf(forDate),
-      allowDrafts: env.ALLOW_DRAFT_STORIES,
     });
     story = {
       storyId: chosen.storyId,

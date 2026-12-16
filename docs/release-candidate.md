@@ -33,10 +33,24 @@ Status is pass / fail / not done. Nothing here is deployed, nothing touches live
 - Not changed: production signup still deletes a returning parent's children before re-inserting (`src/app/api/signup/route.ts`). Owner decision needed before a returning family signs up again.
 - Sibling billing: no new seats or prices in this tranche. Whether siblings add a billable seat is an owner decision.
 
+## Returning parents, stories, and launch checklist (this tranche)
+- Returning-parent signup: an existing email is changed only when that parent is signed in. Children are never deleted or changed by signup. A returning account with children keeps them and their progress. Covered by `tests/signup-returning.test.ts` (database) and the browser run.
+- Browser run (`tests/e2e/pilot-browser.mjs`, 64/64): Sam and Tam through the real profile and check screens; different books and stories; a second active family downloads its own book (SHA-256 checked) and is refused the first family's link, and vice versa; the owner signs out and back in with both children and routines unchanged; cancellation still refused.
+- Story choice: approved stories only, drafts never; an unplayed approved interest story first (when personalised), then an unplayed general story; repeats only when the eligible approved pool is used up. Minimum coverage: 14 approved general stories for any trial with no repeats (see `docs/story-qc.md`). Nothing is approved in this repository.
+- `STORY_BANK=fixture` is a local test switch: it selects the synthetic bank only with pilot mode on and a localhost APP_URL.
+
+**Minimal launch dependency checklist (not ready; nothing deployed):**
+1. Editorial approval of at least 14 general stories (and interest stories where wanted). Approval is recorded by Sarah or a named reviewer, not by a script.
+2. The two volume ZIPs (private) for the full import; production Postgres and private storage chosen and provisioned.
+3. Email provider and sending identity approved (test address only until then).
+4. Stripe Managed Payments and live prices approved; no live keys in this environment.
+5. Sibling billing decision (this tranche adds no seats).
+6. Worker deploy to workers.dev only, after the above; no DNS change.
+
 ## Story approval gate
 - A separately reviewed bedtime story is still needed before any paid send. The book library does not clear this gate.
 - The shipped grown-up stories are not approved yet. With drafts off, a routine fails with "No reviewed grown-up stories are approved yet" and nothing is sent.
-- `ALLOW_DRAFT_STORIES` defaults on outside production. The owner browser test sets it explicitly as a fixture switch. It must be unset for any release and must never be set for a paying parent.
+- Drafts are never used. `STORY_BANK=fixture` is a local test switch (pilot mode, localhost only) for the synthetic test bank; it is not a release setting.
 
 ## Deployment dependency map (proposed, low cost, none activated)
 | Need | Option verified in repo | Status |

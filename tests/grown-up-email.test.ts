@@ -38,7 +38,7 @@ const emailFor = (r: Routine, o: { bookHold?: string; bookFormat?: string; bookP
 
 describe("tonight's email always has the grown-up read-aloud", () => {
   it("a new day with no customisation: child practice and a default story, both labelled", () => {
-    const story = chooseGrownUp({ interest: null, nickname: null, personal: false, recentIds: [], swap: 0, dayIndex: 0, pool });
+    const story = chooseGrownUp({ interest: null, nickname: null, personal: false, played: [], swap: 0, dayIndex: 0, pool });
     const e = emailFor(routineWith(story), { withBook: true, bookFormat: "Foldable mini-book", bookPurpose: "Phonics" });
     expect(e.html).toContain("Your child's turn");
     expect(e.html).toContain("Your turn");
@@ -51,7 +51,7 @@ describe("tonight's email always has the grown-up read-aloud", () => {
   });
 
   it("a customised day shows the nickname inside the story and the personalised note", () => {
-    const story = chooseGrownUp({ interest: "space", nickname: "Ada", personal: true, recentIds: [], swap: 0, dayIndex: 0, pool });
+    const story = chooseGrownUp({ interest: "space", nickname: "Ada", personal: true, played: [], swap: 0, dayIndex: 0, pool });
     const e = emailFor(routineWith(story), { withBook: true, bookPurpose: "Phonics" });
     expect(e.html).toContain("Ada");
     expect(e.html).toContain("personalised version");
@@ -59,14 +59,14 @@ describe("tonight's email always has the grown-up read-aloud", () => {
   });
 
   it("a hard night or a repeat still includes the story, and no book is changed by the email", () => {
-    const story = chooseGrownUp({ interest: null, nickname: null, personal: false, recentIds: [], swap: 0, dayIndex: 1, pool });
+    const story = chooseGrownUp({ interest: null, nickname: null, personal: false, played: [], swap: 0, dayIndex: 1, pool });
     const e = emailFor(routineWith(story, { bookAction: "repeat" } as Partial<Routine>), { withBook: true, bookPurpose: "Phonics" });
     expect(e.html).toContain("Grown-up reads:");
     expect(e.html).toContain("Hard night?");
   });
 
   it("missing placement: the story goes out, the child's book is not assigned, and no printable link is shown", () => {
-    const story = chooseGrownUp({ interest: null, nickname: null, personal: false, recentIds: [], swap: 0, dayIndex: 2, pool });
+    const story = chooseGrownUp({ interest: null, nickname: null, personal: false, played: [], swap: 0, dayIndex: 2, pool });
     const e = emailFor(routineWith(story), { bookHold: "not-placed" });
     expect(e.html).toContain("starts once you choose a starting point");
     expect(e.html).not.toContain("Download tonight");
@@ -76,7 +76,7 @@ describe("tonight's email always has the grown-up read-aloud", () => {
   });
 
   it("teacher-check and paused nights say so plainly and keep the story", () => {
-    const story = chooseGrownUp({ interest: null, nickname: null, personal: false, recentIds: [], swap: 0, dayIndex: 2, pool });
+    const story = chooseGrownUp({ interest: null, nickname: null, personal: false, played: [], swap: 0, dayIndex: 2, pool });
     expect(emailFor(routineWith(story), { bookHold: "teacher-check" }).html).toContain("Nothing has been assigned");
     expect(emailFor(routineWith(story), { bookHold: "paused" }).html).toContain("is paused");
   });
