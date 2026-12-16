@@ -16,14 +16,20 @@ export const metadata: Metadata = { title: "Reading check", robots: { index: fal
  * Owner pilot: the parent-led reading check for the child's profile. Only the signed-in,
  * entitled parent's own unverified child is offered. The server checks again on every save.
  */
-export default async function PilotCheckPage() {
+export default async function PilotCheckPage({ searchParams }: { searchParams: Promise<{ child?: string }> }) {
   if (!env.PILOT_MODE) notFound();
   const id = await currentParentId();
   if (!id) redirect("/account/login");
   const parent = await entitledParentFor(id);
   if (!parent) redirect("/welcome");
+  const wanted = (await searchParams).child;
   const child = await db.query.children.findFirst({
-    where: and(eq(schema.children.parentId, parent.id), isNull(schema.children.placementVerifiedAt)),
+    where: and(
+      eq(schema.children.parentId, parent.id),
+      isNull(schema.children.placementVerifiedAt),
+      // Only this parent's own child; a sibling's id from another family is never offered.
+      wanted && /^[0-9a-f-]{36}$/i.test(wanted) ? eq(schema.children.id, wanted) : undefined,
+    ),
   });
   if (!child) {
     const any = await db.query.children.findFirst({ where: eq(schema.children.parentId, parent.id) });

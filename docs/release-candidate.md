@@ -26,6 +26,13 @@ Status is pass / fail / not done. Nothing here is deployed, nothing touches live
 
 - Synthetic browser run (`tests/e2e/pilot-browser.mjs`, production build, Stripe test double): 47/47 checks passed, including the book 001 proof above.
 
+## Siblings and family access (this tranche)
+- Each child has their own profile, reading check, starting point, story preference, progress and nightly selection under one parent login. The pilot allows up to 6 children (the existing signup cap), one unfinished check at a time.
+- Integration run (`tests/pilot-siblings.test.ts`, disposable database, real routes and dispatch; sign-in and email replaced): siblings get different starting books and stories; an unplaced sibling sends nothing and does not block the others; a paused sibling does not suppress or reset the other; account edits cannot overwrite a sibling, from the same family or another; a second active family downloads its own PDF (SHA-256 checked) and is refused the first family's; a cancelled family and a cancelled owner are refused.
+- Production-mode fixture (`tests/production-book-protocol.test.ts`): pilot mode off; the private store is a fixture URL; the emailed link needs a signed-in, entitled owner; the pilot disk is refused and its endpoint returns 404.
+- Not changed: production signup still deletes a returning parent's children before re-inserting (`src/app/api/signup/route.ts`). Owner decision needed before a returning family signs up again.
+- Sibling billing: no new seats or prices in this tranche. Whether siblings add a billable seat is an owner decision.
+
 ## Story approval gate
 - A separately reviewed bedtime story is still needed before any paid send. The book library does not clear this gate.
 - The shipped grown-up stories are not approved yet. With drafts off, a routine fails with "No reviewed grown-up stories are approved yet" and nothing is sent.

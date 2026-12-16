@@ -93,6 +93,14 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         </form>
       </section>
 
+      {env.PILOT_MODE && kids.length > 0 && kids.length < 6 && kids.every((k) => k.placementVerifiedAt) && (
+        <section className="card" style={{ marginBottom: 20 }}>
+          <p>Another child in your family? Each child has their own profile and reading check.</p>
+          <a className="btn btn-ghost" href="/pilot/profile?new=1">
+            Add another child
+          </a>
+        </section>
+      )}
       {kids.map((k) => {
         // Owner pilot: nothing about a child is shown, and nothing can be sent, until their reading check is applied.
         if (env.PILOT_MODE && !k.placementVerifiedAt) {
@@ -102,7 +110,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                 {k.firstName}
               </h2>
               <p>Nothing is sent until {k.firstName}&apos;s reading check is finished.</p>
-              <a className="btn" href="/pilot/check">
+              <a className="btn" href={`/pilot/check?child=${k.id}`}>
                 Finish the reading check
               </a>
             </section>

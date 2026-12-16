@@ -28,8 +28,12 @@ export function ProfileForm(props: { interests: { id: string; label: string }[] 
         body: JSON.stringify({ firstName: name.trim(), interests }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok || res.status === 409) {
-        window.location.href = "/pilot/check";
+      if (res.ok) {
+        window.location.href = `/pilot/check?child=${encodeURIComponent(data.childId)}`;
+        return;
+      }
+      if (res.status === 409 && data.childId) {
+        window.location.href = `/pilot/check?child=${encodeURIComponent(data.childId)}`;
         return;
       }
       throw new Error(data.error ?? "Something went wrong. Please try again.");

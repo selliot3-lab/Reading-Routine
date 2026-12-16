@@ -18,15 +18,18 @@ export const metadata: Metadata = { title: "Create your child's profile", robots
  * A signed-out visitor goes to sign-in; a signed-in parent who is not confirmed goes back to
  * the pending page. Neither sees the form.
  */
-export default async function PilotProfile() {
+export default async function PilotProfile({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   if (!env.PILOT_MODE) notFound();
   const id = await currentParentId();
   if (!id) redirect("/account/login");
   const parent = await entitledParentFor(id);
   if (!parent) redirect("/welcome");
-  const child = await db.query.children.findFirst({ where: eq(schema.children.parentId, parent.id) });
-  if (child?.placementVerifiedAt) redirect("/account");
-  if (child) redirect("/pilot/check");
+  const kids = await db.query.children.findMany({ where: eq(schema.children.parentId, parent.id) });
+  const unfinished = kids.find((k) => !k.placementVerifiedAt);
+  if (unfinished) redirect(`/pilot/check?child=${unfinished.id}`);
+  // A further sibling is added only from the account page (?new=1), and only below the cap.
+  const adding = (await searchParams).new === "1";
+  if (kids.length > 0 && (!adding || kids.length >= 6)) redirect("/account");
   return (
     <div className="stripes" style={{ padding: "40px 0", minHeight: "70vh" }}>
       <div className="container" style={{ maxWidth: 680 }}>

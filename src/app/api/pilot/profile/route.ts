@@ -26,6 +26,9 @@ const Profile = z
   })
   .strict();
 
+/** Same cap as signup (src/app/api/signup/route.ts). */
+const MAX_CHILDREN = 6;
+
 export async function POST(req: Request) {
   if (!env.PILOT_MODE) return NextResponse.json({ error: "Not found." }, { status: 404 });
   const parent = await entitledParentFor(await currentParentId());
@@ -34,9 +37,11 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Some details are missing or invalid." }, { status: 400 });
   const b = parsed.data;
   if (b.interests.some((i) => !KNOWN.has(i))) return NextResponse.json({ error: "Some interests are not recognised." }, { status: 400 });
-  // One child per family during the owner pilot.
-  const existing = await db.query.children.findFirst({ where: eq(schema.children.parentId, parent.id) });
-  if (existing) return NextResponse.json({ error: "This account already has a child profile." }, { status: 409 });
+  // Siblings: each child gets their own profile and reading check. Same cap as signup (6 children).
+  const kids = await db.query.children.findMany({ where: eq(schema.children.parentId, parent.id) });
+  if (kids.length >= MAX_CHILDREN) return NextResponse.json({ error: `This account already has ${MAX_CHILDREN} children.` }, { status: 409 });
+  const unfinished = kids.find((k) => !k.placementVerifiedAt);
+  if (unfinished) return NextResponse.json({ error: `Finish ${unfinished.firstName}'s reading check first.`, childId: unfinished.id }, { status: 409 });
   const today = new Date().toISOString().slice(0, 10);
   const [child] = await db
     .insert(schema.children)
