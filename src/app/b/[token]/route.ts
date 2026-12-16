@@ -8,6 +8,8 @@ import { bookStorageKey } from "@/lib/books/manifest";
 import { phoneReaderHtml, type PhonePage } from "@/lib/books/phone";
 import { currentParentId } from "@/lib/auth";
 import { entitledParentFor } from "@/lib/pilot/accountGate";
+import { isEntitled } from "@/lib/entitlement";
+import { bookAccessAllowed } from "@/lib/books/access";
 
 export const dynamic = "force-dynamic";
 
@@ -41,11 +43,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   const child = await db.query.children.findFirst({ where: eq(schema.children.id, routine.childId) });
   if (!child || !child.active) return new NextResponse("Not found", { status: 404, headers: noStore });
 
-  // Owner pilot: the emailed link alone is not enough. The signed-in parent must own this routine and be entitled.
-  if (env.PILOT_MODE) {
-    const pid = await currentParentId();
-    const allowed = pid && child.parentId === pid && (await entitledParentFor(pid));
-    if (!allowed) return new NextResponse("Sign in to your account to open tonight's book.", { status: 403, headers: noStore });
+  // Every mode: the emailed link alone is not enough. The signed-in parent must own this child and still be entitled
+  // (not cancelled, not paused). Pilot adds its signed subscription check.
+  const pid = await currentParentId();
+  const owner = await db.query.parents.findFirst({ where: eq(schema.parents.id, child.parentId) });
+  const entitled = env.PILOT_MODE
+    ? Boolean(await entitledParentFor(pid))
+    : Boolean(owner && isEntitled(owner.subscriptionStatus, owner.paused));
+  if (!bookAccessAllowed({ sessionParentId: pid, childParentId: child.parentId, entitled })) {
+    return new NextResponse("Sign in to your account to open tonight's book.", { status: 403, headers: noStore });
   }
 
   if (!booksStorageConfigured()) {

@@ -294,6 +294,18 @@ async function main() {
     const oldFile = await fetch(`${APP}/api/pilot/books-local/books/001.pdf?e=${Math.floor(Date.now() / 1000) - 60}&s=${oldLocal}`);
     check("book: an expired private file link is refused (410)", oldFile.status === 410, `status ${oldFile.status}`);
 
+    // Same owner, later revoked: the owner's own signed-in session and emailed link must stop working once the
+    // subscription is cancelled. Entitlement is checked on every request, not only at sign-in.
+    const [ownerRow] = await sql`select stripe_subscription_id from parents where email = ${OWNER}`;
+    const revokeRes = await fetch(`${MOCK}/__cancel/${ownerRow.stripe_subscription_id}`, { method: "POST" });
+    check("revoked owner: the Stripe mock cancels the owner's subscription", revokeRes.status === 200);
+    await waitFor(async () => {
+      const [r] = await sql`select subscription_status from parents where email = ${OWNER}`;
+      return r.subscription_status === "canceled";
+    }, "owner's cancellation to apply", 30_000);
+    const revokedLink = await owner.request.get(bookLink, { maxRedirects: 0 });
+    check("revoked owner: the emailed book link is refused after cancellation", revokedLink.status() === 403, `status ${revokedLink.status()}`);
+
     // ---------- 4. Cancelled family: confirmed, then cancelled ----------
     await cancel.goto(`${APP}/start`);
     await cancel.fill("#email", CANCEL);
