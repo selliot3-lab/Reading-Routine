@@ -65,10 +65,15 @@ async function main() {
     if (f.toLowerCase().endsWith(".pdf")) found.set(basename(f), f);
   }
 
+  // --only: PROOF ONLY. Checks and imports just the listed book IDs. The release import has no --only.
+  const only = arg("--only")?.split(",").map((s) => s.trim()).filter(Boolean);
+  const scope = only ? rows.filter((r) => only.includes(r.bookId)) : rows;
+  if (only) console.log(`PROOF SUBSET: ${scope.length} of ${rows.length} rows (${only.join(", ")}). Not the full library.`);
+
   const missing: string[] = [];
   const badHash: string[] = [];
   const plan: { row: BookRow; path: string; bytes: Buffer }[] = [];
-  for (const row of rows) {
+  for (const row of scope) {
     const path = found.get(basename(row.pdf));
     if (!path) {
       missing.push(row.pdf);
@@ -132,6 +137,8 @@ async function main() {
     if (done % 50 === 0) console.log(`Uploaded ${done}/${plan.length}`);
   }
   console.log(`Imported ${done} books into the private bucket and book_files table.`);
+  // The database pool would otherwise keep the process alive.
+  process.exit(0);
 }
 
 main().catch((err) => {

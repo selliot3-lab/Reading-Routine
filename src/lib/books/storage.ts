@@ -5,10 +5,12 @@
  * sets BOOKS_BUCKET, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (see docs/books-setup.md).
  */
 import { env } from "../env";
+import { localBookStoreDir, localBookUrl, writeLocalBook } from "./localStore";
 
 type FetchLike = typeof fetch;
 
 export function booksStorageConfigured(): boolean {
+  if (env.BOOKS_STORAGE === "local") return localBookStoreDir() !== null;
   return Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY && env.BOOKS_BUCKET);
 }
 
@@ -28,6 +30,10 @@ const encodePath = (p: string) => p.split("/").map(encodeURIComponent).join("/")
 
 /** Uploads one PDF to the private bucket, replacing any copy with the same key. */
 export async function uploadBook(opts: { key: string; bytes: Uint8Array; contentType?: string; fetchImpl?: FetchLike }): Promise<void> {
+  if (env.BOOKS_STORAGE === "local") {
+    writeLocalBook(opts.key, opts.bytes);
+    return;
+  }
   const c = requireConfig();
   const res = await (opts.fetchImpl ?? fetch)(`${c.base}/storage/v1/object/${c.bucket}/${encodePath(opts.key)}`, {
     method: "POST",
@@ -44,6 +50,10 @@ export async function uploadBook(opts: { key: string; bytes: Uint8Array; content
 
 /** A signed URL that works for `seconds` seconds (clamped to 60–600). */
 export async function signedBookUrl(opts: { key: string; seconds: number; fetchImpl?: FetchLike }): Promise<string> {
+  if (env.BOOKS_STORAGE === "local") {
+    if (!localBookStoreDir()) throw new Error("Local book store is not configured.");
+    return localBookUrl(opts.key, opts.seconds);
+  }
   const c = requireConfig();
   const expiresIn = Math.min(600, Math.max(60, Math.floor(opts.seconds)));
   const res = await (opts.fetchImpl ?? fetch)(`${c.base}/storage/v1/object/sign/${c.bucket}/${encodePath(opts.key)}`, {

@@ -6,6 +6,8 @@ import { checkBookLink } from "@/lib/books/links";
 import { booksStorageConfigured, signedBookUrl } from "@/lib/books/storage";
 import { bookStorageKey } from "@/lib/books/manifest";
 import { phoneReaderHtml, type PhonePage } from "@/lib/books/phone";
+import { currentParentId } from "@/lib/auth";
+import { entitledParentFor } from "@/lib/pilot/accountGate";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +40,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
 
   const child = await db.query.children.findFirst({ where: eq(schema.children.id, routine.childId) });
   if (!child || !child.active) return new NextResponse("Not found", { status: 404, headers: noStore });
+
+  // Owner pilot: the emailed link alone is not enough. The signed-in parent must own this routine and be entitled.
+  if (env.PILOT_MODE) {
+    const pid = await currentParentId();
+    const allowed = pid && child.parentId === pid && (await entitledParentFor(pid));
+    if (!allowed) return new NextResponse("Sign in to your account to open tonight's book.", { status: 403, headers: noStore });
+  }
 
   if (!booksStorageConfigured()) {
     return new NextResponse("Books are not available yet.", { status: 503, headers: noStore });

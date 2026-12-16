@@ -71,6 +71,9 @@ export const env = {
   SUPABASE_SERVICE_ROLE_KEY: opt("SUPABASE_SERVICE_ROLE_KEY"),
   /** How long the emailed download link works, in days. */
   BOOK_LINK_DAYS: opt("BOOK_LINK_DAYS", "14"),
+  /** Owner pilot proof only: "local" keeps book PDFs in a private folder outside the repo. Needs PILOT_MODE. */
+  BOOKS_STORAGE: opt("BOOKS_STORAGE", "supabase") as "supabase" | "local",
+  BOOKS_LOCAL_DIR: opt("BOOKS_LOCAL_DIR"),
   /** How long the file link behind it works, in seconds (60–600). */
   BOOK_DOWNLOAD_SECONDS: opt("BOOK_DOWNLOAD_SECONDS", "300"),
 };

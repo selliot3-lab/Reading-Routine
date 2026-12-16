@@ -8,14 +8,21 @@ Status is pass / fail / not done. Nothing here is deployed, nothing touches live
 - `npx tsc --noEmit` and `npx eslint .` pass.
 - Cloudflare build (`npm run cf:build`, OpenNext) completes locally and writes `.open-next/worker.js`. Not deployed.
 
-## Printed book library: not loaded, not verified
-- The 13 approved ZIP uploads are **not in this environment**. No ZIP exists here.
-- `docs/` and `scripts/import-books.ts` expect those ZIPs. The importer has not been run against them.
-- `Reading_Routine_Send_Order.csv` (457 rows: 448 nightly, 9 alternates) passes `validateManifest` with no errors.
-- The 8 PDFs found in the scratchpad match their CSV SHA-256 values. They are ReportLab samples generated with the manifest (title "… | The Reading Routine", same timestamp as the CSV). They are **not** the approved library and must not be used as delivered content.
-- Empty-library behaviour: placing or advancing a printed book with no library loaded now returns to the account with a notice and changes nothing. The account page shows the notice while the library is empty. No sample library is ever auto-imported.
+## Printed book library: source recovered and verified externally; production storage not provisioned
+- Sarah's two delivered Print Library volumes were recovered from her saved files by the owner, outside this environment. Their ZIP integrity and per-entry SHA-256 were verified externally: 448 numbered + 9 alternate = 457/457 exact matches, zero unmapped.
+- Volume 1 SHA-256: `944c11e17adca2ad1b844a481f4ec5f3e2902fc2c7dd6472af34a5286527f5e4`.
+- Volume 2 SHA-256: `d9f5d7ce88a7621d6f03be6779d584a62c21ec01000d9a41b97a3139befa1da2`.
+- Authoritative catalogue (extracted from Volume 1, 457 rows) SHA-256: `167316c6e7c5ed4ef85bcfd928b924850051579f0a98e1322b1331960eb5c2fa`. The `Reading_Routine_Send_Order.csv` in this environment matches that hash and passes `validateManifest` (457 rows, no problems).
+- The two volume ZIPs are **not present in this environment**. Only the catalogue CSV and 8 extracted PDFs are in the scratchpad. The importer has not been run against the full set; it correctly refuses a partial set (exit 1, "Missing PDFs (449)").
+- Book 001 (`001_Alligator_Al.pdf`) is the delivered file, not a regenerated stand-in: full SHA-256 `67b863edf27be7b24e615682f52341a1046bbdd632e70c02031f083a8ae0f64e`, which matches the owner's value. The other 7 extracted PDFs were also checked against the catalogue hashes.
+- Local proof (isolated, not committed, not public): book 001 was imported with `--only 001` into a private local store outside the repository and the local test database. The pilot browser test places the owner's child, sends the routine email with a signed book link, and checks the authorised download's SHA-256 against `67b863…`. Negative cases (anonymous, another family, forged, expired, tampered expiry) are refused. No PDF bytes are committed.
+- Production private storage is **not provisioned**. The code path is Supabase Storage (private bucket); Cloudflare R2 would need a code change and a token scoped to R2.
+- Empty-library behaviour: placing or advancing a printed book with no library loaded returns to the account with a notice and changes nothing. No sample library is ever auto-imported.
+
+- Synthetic browser run (`tests/e2e/pilot-browser.mjs`, production build, Stripe test double): 47/47 checks passed, including the book 001 proof above.
 
 ## Story approval gate
+- A separately reviewed bedtime story is still needed before any paid send. The book library does not clear this gate.
 - The shipped grown-up stories are not approved yet. With drafts off, a routine fails with "No reviewed grown-up stories are approved yet" and nothing is sent.
 - `ALLOW_DRAFT_STORIES` defaults on outside production. The owner browser test sets it explicitly as a fixture switch. It must be unset for any release and must never be set for a paying parent.
 

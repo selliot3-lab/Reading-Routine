@@ -55,9 +55,15 @@ const env = {
   // Fixture only: the shipped grown-up stories are not yet reviewed, so the synthetic run uses
   // draft stories. This flag must never be set for a real pilot parent.
   ALLOW_DRAFT_STORIES: "1",
+  // Real-PDF proof: book 001 from the verified catalogue, kept in a private local store outside the repo.
+  BOOK_DELIVERY: "on",
+  BOOKS_STORAGE: "local",
+  BOOKS_LOCAL_DIR: process.env.E2E_BOOK_STORE ?? "",
 };
 delete env.PILOT_CHECKOUT_CURRENCIES;
 
+const BOOK_SHA = "67b863edf27be7b24e615682f52341a1046bbdd632e70c02031f083a8ae0f64e";
+if (!env.BOOKS_LOCAL_DIR) throw new Error("Set E2E_BOOK_STORE to a private folder outside the repo.");
 const results = [];
 const check = (name, ok, detail = "") => {
   results.push({ name, ok: Boolean(ok), detail });
@@ -68,6 +74,9 @@ const sql = postgres(DB, { max: 1 });
 const outbox = () => (fs.existsSync(path.join(ROOT, ".outbox")) ? fs.readdirSync(path.join(ROOT, ".outbox")) : []);
 const outboxFor = (email) => outbox().filter((f) => f.endsWith(`-${sanitise(email)}.html`) || (f.endsWith(".pdf") && f.includes(`-${sanitise(email)}-`)));
 const pdfsFor = (email) => outboxFor(email).filter((f) => f.endsWith(".pdf"));
+// With book delivery on, the routine arrives as an email with a signed book link (no generated PDF).
+const routineMailsFor = (email) => outboxFor(email).filter((f) => f.endsWith(".html"))
+  .filter((f) => fs.readFileSync(path.join(ROOT, ".outbox", f), "utf8").includes("| Subject: Tonight's Reading Routine"));
 function loginTokenFor(email) {
   const files = outbox().filter((f) => f.endsWith(`-${sanitise(email)}.html`)).sort();
   for (const f of files.reverse()) {
@@ -96,6 +105,15 @@ function run(cmd, args, options) {
 }
 
 async function main() {
+  // Catalogue proof before the app starts: the row and the stored bytes must both carry book 001's SHA-256.
+  const bookRow = await sql`select sha256 from book_files where book_id = '001'`;
+  const storedHash = fs.existsSync(path.join(env.BOOKS_LOCAL_DIR, "books", "001.pdf"))
+    ? crypto.createHash("sha256").update(fs.readFileSync(path.join(env.BOOKS_LOCAL_DIR, "books", "001.pdf"))).digest("hex")
+    : null;
+  check("catalogue: book 001 row carries the verified SHA-256", bookRow[0]?.sha256 === BOOK_SHA);
+  check("catalogue: the private stored PDF matches the verified SHA-256", storedHash === BOOK_SHA);
+  if (bookRow[0]?.sha256 !== BOOK_SHA || storedHash !== BOOK_SHA) throw new Error("book 001 is not loaded from the verified catalogue");
+
   const mock = await startStripeMock({ port: MOCK_PORT, appUrl: APP, webhookSecret: env.STRIPE_WEBHOOK_SECRET, log: (m) => console.log(`  [mock] ${m}`) });
   console.log(`tag ${tag}: owner ${OWNER}, pending ${PENDING}, cancel ${CANCEL}`);
 
@@ -192,7 +210,7 @@ async function main() {
     check("owner: account hides the child until the check is finished", beforeAccount.includes("Nothing is sent until Sam") && !beforeAccount.includes("Send today") && !/Level \d/.test(beforeAccount));
     await sql`update parents set delivery_time = '00:00', timezone = 'UTC' where email = ${OWNER}`;
     const dispatch1 = await fetch(`${APP}/api/cron/dispatch`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
-    check("owner: nightly run before placement sends nothing to the owner", dispatch1.status === 200 && pdfsFor(OWNER).length === 0, `status ${dispatch1.status}, pdfs ${pdfsFor(OWNER).length}`);
+    check("owner: nightly run before placement sends nothing to the owner", dispatch1.status === 200 && routineMailsFor(OWNER).length === 0, `status ${dispatch1.status}, routines ${routineMailsFor(OWNER).length}`);
 
     await owner.goto(`${APP}/pilot/check`);
     await owner.click("text=Start the check");
@@ -216,20 +234,65 @@ async function main() {
     await owner.goto(`${APP}/account`);
     const afterAccount = await owner.textContent("body");
     check("owner: account now shows the level and the send button", /Level \d/.test(afterAccount) && afterAccount.includes("Send today"));
+    // The parent chooses the printed book's starting point. Book 001 is the first nightly book.
+    await owner.goto(`${APP}/account`);
+    await owner.click("text=Edit interests, people and pets");
+    await owner.click("text=Printed book: starting point and pause");
+    // Wait for the server action's response, so the reload reads the saved placement.
+    await Promise.all([
+      owner.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(`${APP}/account`)),
+      owner.click('button[value="start"]'),
+    ]);
+    await owner.goto(`${APP}/account`);
+    check("owner: starting point saved from the verified library", (await owner.textContent("body")).includes("Starting from the beginning"));
     await sql`update parents set delivery_time = '00:00', timezone = 'UTC' where email = ${OWNER}`;
     const dispatch2 = await fetch(`${APP}/api/cron/dispatch`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
-    check("owner: after placement, tonight's routine is sent once (one PDF)", dispatch2.status === 200 && pdfsFor(OWNER).length === 1, `status ${dispatch2.status}, pdfs ${pdfsFor(OWNER).length}`);
+    check("owner: after placement, tonight's routine email is sent once, with a book link", dispatch2.status === 200 && routineMailsFor(OWNER).length === 1 && pdfsFor(OWNER).length === 0, `status ${dispatch2.status}, routines ${routineMailsFor(OWNER).length}, pdfs ${pdfsFor(OWNER).length}`);
     const dispatch3 = await fetch(`${APP}/api/cron/dispatch`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
-    check("owner: a second run the same day does not duplicate it", dispatch3.status === 200 && pdfsFor(OWNER).length === 1);
+    check("owner: a second run the same day does not duplicate it", dispatch3.status === 200 && routineMailsFor(OWNER).length === 1, `status ${dispatch3.status}, routines ${routineMailsFor(OWNER).length}`);
 
-    // Owner-only preview of the synthetic outbox.
+    // Owner-only preview of the synthetic outbox: the routine email, served privately.
+    const routineFile = routineMailsFor(OWNER)[0];
     await owner.goto(`${APP}/pilot/outbox`);
     const previewHtml = await owner.content();
-    check("owner preview: page lists the owner's own PDF and is noindex", previewHtml.includes("Routine PDF") && /name="robots" content="[^"]*noindex/.test(previewHtml));
-    const pdfName = pdfsFor(OWNER)[0];
-    const pdf = await owner.request.get(`${APP}/api/pilot/outbox/${encodeURIComponent(pdfName)}`);
-    const pdfBytes = await pdf.body();
-    check("owner preview: PDF served privately, noindex, starts %PDF", pdf.status() === 200 && pdf.headers()["content-type"] === "application/pdf" && pdf.headers()["x-robots-tag"]?.includes("noindex") && pdf.headers()["cache-control"]?.includes("no-store") && pdfBytes.subarray(0, 4).toString() === "%PDF", `status ${pdf.status()}`);
+    check("owner preview: page lists the owner's own routine email and is noindex", Boolean(routineFile) && previewHtml.includes(encodeURIComponent(routineFile)) && /name="robots" content="[^"]*noindex/.test(previewHtml));
+    const mail = await owner.request.get(`${APP}/api/pilot/outbox/${encodeURIComponent(routineFile ?? "none")}`);
+    check("owner preview: email served privately, noindex, no-store", mail.status() === 200 && mail.headers()["content-type"]?.includes("text/html") && mail.headers()["x-robots-tag"]?.includes("noindex") && mail.headers()["cache-control"]?.includes("no-store"), `status ${mail.status()}`);
+
+    // ---------- 3b. Real PDF: the emailed link, authorised download, negative access ----------
+    const routineMail = outboxFor(OWNER).filter((f) => f.endsWith(".html")).sort().reverse()
+      .map((f) => fs.readFileSync(path.join(ROOT, ".outbox", f), "utf8"))
+      .find((b) => /\/b\/[A-Za-z0-9_-]+\?e=\d+/.test(b));
+    const linkMatch = routineMail?.match(/\/b\/[A-Za-z0-9_-]+\?e=\d+&(?:amp;)?s=[A-Za-z0-9_-]+/);
+    check("book: the routine email carries a signed book link", Boolean(linkMatch));
+    const bookLink = linkMatch ? `${APP}${linkMatch[0].replace(/&amp;/g, "&")}` : null;
+    const routineToken = bookLink?.match(/\/b\/([A-Za-z0-9_-]+)/)?.[1];
+    if (!bookLink) throw new Error("no book link to test");
+
+    const anon = await fetch(bookLink, { redirect: "manual" });
+    check("book: an anonymous request with the emailed link is refused", anon.status === 403, `status ${anon.status}`);
+
+    const signed = await owner.request.get(bookLink, { maxRedirects: 0 });
+    const location = signed.headers()["location"] ?? "";
+    check("book: the signed-in owner is redirected to a short-lived private file link", signed.status() === 302 && location.includes("/api/pilot/books-local/books/001.pdf?e="), `status ${signed.status()}`);
+    check("book: the redirect is private and not indexed", (signed.headers()["cache-control"] ?? "").includes("no-store") && (signed.headers()["x-robots-tag"] ?? "").includes("noindex"));
+    const file = await owner.request.get(location);
+    const fileBytes = await file.body();
+    const fileHash = crypto.createHash("sha256").update(fileBytes).digest("hex");
+    check("book: the downloaded PDF matches the verified SHA-256 exactly", file.status() === 200 && fileHash === BOOK_SHA && file.headers()["content-type"] === "application/pdf", `hash ${fileHash.slice(0, 12)}…`);
+
+    const forged = await owner.request.get(bookLink.replace(/s=[^&]+/, "s=AAAA"), { maxRedirects: 0 });
+    check("book: a forged signature is refused", forged.status() === 403, `status ${forged.status()}`);
+    const expiredSig = crypto.createHmac("sha256", env.SESSION_SECRET).update(`book|${routineToken}|001|${Math.floor(Date.now() / 1000) - 60}`).digest("base64url");
+    const expired = await owner.request.get(`${APP}/b/${routineToken}?e=${Math.floor(Date.now() / 1000) - 60}&s=${expiredSig}`, { maxRedirects: 0 });
+    check("book: an expired link is refused (410)", expired.status() === 410, `status ${expired.status()}`);
+    const localPath = new URL(location).pathname;
+    const localExp = Number(new URL(location).searchParams.get("e"));
+    const tampered = await fetch(`${APP}${localPath}?e=${localExp + 1}&s=${new URL(location).searchParams.get("s")}`);
+    check("book: the private file link refuses a changed expiry", tampered.status === 403, `status ${tampered.status}`);
+    const oldLocal = crypto.createHmac("sha256", env.SESSION_SECRET).update(`local|books/001.pdf|${Math.floor(Date.now() / 1000) - 60}`).digest("base64url");
+    const oldFile = await fetch(`${APP}/api/pilot/books-local/books/001.pdf?e=${Math.floor(Date.now() / 1000) - 60}&s=${oldLocal}`);
+    check("book: an expired private file link is refused (410)", oldFile.status === 410, `status ${oldFile.status}`);
 
     // ---------- 4. Cancelled family: confirmed, then cancelled ----------
     await cancel.goto(`${APP}/start`);
@@ -264,8 +327,11 @@ async function main() {
     check("cancelled: profile API refuses", cancelProfileApi.status() === 403, `status ${cancelProfileApi.status()}`);
     const cancelPreview = await cancel.request.get(`${APP}/pilot/outbox`, { maxRedirects: 0 });
     check("cancelled: owner preview refused (not the owner)", cancelPreview.status() === 404);
-    const cancelFile = await cancel.request.get(`${APP}/api/pilot/outbox/${encodeURIComponent(pdfName)}`);
-    check("cancelled: owner's PDF is not readable by another family", cancelFile.status() === 404, `status ${cancelFile.status()}`);
+    const cancelBook = await cancel.request.get(bookLink, { maxRedirects: 0 });
+    check("book: another family's signed-in session cannot open the owner's book", cancelBook.status() === 403, `status ${cancelBook.status()}`);
+
+    const cancelFile = await cancel.request.get(`${APP}/api/pilot/outbox/${encodeURIComponent(routineFile)}`);
+    check("cancelled: owner's routine email is not readable by another family", cancelFile.status() === 404, `status ${cancelFile.status()}`);
 
     // Books and sends withheld by dispatch for the cancelled family.
     await sql`update parents set delivery_time = '00:00', timezone = 'UTC' where email = ${CANCEL}`;
