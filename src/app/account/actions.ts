@@ -123,6 +123,8 @@ export async function setBookPlacement(formData: FormData) {
     await db.update(schema.children).set({ placementMode: "unsure", placementLesson: null, allowedThroughLesson: null, bookCursor: 0 }).where(eq(schema.children.id, child.id));
   } else if (mode === "start" || mode === "lesson") {
     const seq = await loadBookSequence();
+    // No printed library loaded yet: nothing is placed or sent. Say so instead of failing.
+    if (seq.length === 0) redirect("/account?library=empty");
     const lesson = mode === "lesson" ? Number(formData.get("lesson")) : null;
     const placed = mode === "start" ? placeFromStart(seq) : placeAtLesson(seq, lesson!);
     await db
@@ -160,7 +162,9 @@ export async function confirmNextLesson(formData: FormData) {
     where: and(eq(schema.children.id, String(formData.get("childId"))), eq(schema.children.parentId, parent.id)),
   });
   if (!child || child.allowedThroughLesson === null) return;
-  const next = nextLessonAfter(await loadBookSequence(), child.allowedThroughLesson);
+  const seq = await loadBookSequence();
+  if (seq.length === 0) redirect("/account?library=empty");
+  const next = nextLessonAfter(seq, child.allowedThroughLesson);
   if (next !== null) {
     await db.update(schema.children).set({ allowedThroughLesson: next }).where(eq(schema.children.id, child.id));
   }

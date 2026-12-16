@@ -23,7 +23,7 @@ const STATUS: Record<string, string> = {
   none: "Not started",
 };
 
-export default async function Account() {
+export default async function Account({ searchParams }: { searchParams: Promise<{ library?: string }> }) {
   if (STAGING) return <StagingNotice>Accounts open later. This is a private preview.</StagingNotice>;
   const parent = await currentParent();
   if (!parent) redirect("/account/login");
@@ -38,6 +38,9 @@ export default async function Account() {
         limit: 14,
       })
     : [];
+  // The printed library is loaded from the private import only. Until it is, no book is placed or sent.
+  const libraryLoaded = Boolean(await db.query.bookFiles.findFirst({ where: eq(schema.bookFiles.kind, "nightly") }));
+  const { library } = await searchParams;
   const zones = TIMEZONES.some((t) => t.id === parent.timezone) ? TIMEZONES : [{ id: parent.timezone, label: parent.timezone }, ...TIMEZONES];
 
   return (
@@ -52,6 +55,12 @@ export default async function Account() {
         )}
         {parent.paused && <> · <strong>Paused</strong></>}
       </p>
+
+      {(!libraryLoaded || library === "empty") && (
+        <p role="status" className="card" style={{ marginBottom: 20 }}>
+          The printed book library is not loaded yet, so no printed book can be chosen or sent.
+        </p>
+      )}
 
       <section className="card" style={{ marginBottom: 20 }}>
         <h2>Delivery</h2>
